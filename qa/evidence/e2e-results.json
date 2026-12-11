@@ -1,0 +1,1004 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/node_modules/.bin/playwright",
+      "test"
+    ],
+    "configFile": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/playwright.config.ts",
+    "rootDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "desktop-1440x900",
+        "name": "desktop-1440x900",
+        "testDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "mobile-390x844",
+        "name": "mobile-390x844",
+        "testDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "name": "desktop-1440x900",
+        "testDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "snapshotDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4173/",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "launchOptions": {
+            "args": [
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader",
+              "--ignore-gpu-blocklist"
+            ]
+          },
+          "browserName": "chromium",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "desktop-1440x900"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "name": "mobile-390x844",
+        "testDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "snapshotDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4173/",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "launchOptions": {
+            "args": [
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader",
+              "--ignore-gpu-blocklist"
+            ]
+          },
+          "browserName": "chromium",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "deviceScaleFactor": 2,
+          "isMobile": true,
+          "hasTouch": true
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "mobile-390x844"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/e2e-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 2,
+    "webServer": {
+      "command": "npm run build && npm run preview",
+      "url": "http://127.0.0.1:4173/",
+      "reuseExistingServer": true,
+      "timeout": 180000
+    }
+  },
+  "suites": [
+    {
+      "title": "app.spec.ts",
+      "file": "app.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "carrega página, cena 3D (GLB) e textos obrigatórios sem erros de console",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9897,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T22:59:16.183Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 8377,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T22:59:16.183Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-3d795652382b4ad91a71",
+          "file": "app.spec.ts",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "title": "não depende de CDN externa para renderizar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8403,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T22:59:26.154Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 29051,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T22:59:24.631Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-7bbba9ce988c063f44c1",
+          "file": "app.spec.ts",
+          "line": 46,
+          "column": 1
+        },
+        {
+          "title": "água: ligar, desligar, esvaziar e slider 0/25/50/75/100",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 26668,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T22:59:34.598Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 38511,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T22:59:53.720Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-459229b8465e10c6cadf",
+          "file": "app.spec.ts",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "ocupantes: adicionar um a um até 12 e remover até 0",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 54734,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:00:01.281Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 49320,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:00:32.249Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-850cb7ab418972f3515e",
+          "file": "app.spec.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "câmera: rotação por arraste, zoom com limites e reset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 60091,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:00:56.035Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "mouse/roda: coberto no desktop; toque testado em teste próprio",
+                  "location": {
+                    "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                    "line": 100,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 8257,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:01:21.597Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "mouse/roda: coberto no desktop; toque testado em teste próprio",
+                      "location": {
+                        "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                        "line": 100,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-167a3ae4aede09f4cb61",
+          "file": "app.spec.ts",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "teclado: setas giram, +/− zoom, R recentraliza; foco visível",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10520,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:01:56.156Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "teclado físico: desktop",
+                  "location": {
+                    "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                    "line": 140,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 147,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:01:29.871Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "teclado físico: desktop",
+                      "location": {
+                        "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                        "line": 140,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-15cf73f9d607e6d41a19",
+          "file": "app.spec.ts",
+          "line": 139,
+          "column": 1
+        },
+        {
+          "title": "tela cheia: entra e sai",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13394,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:02:06.695Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 11997,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:01:30.036Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-e141f179f6368b63f637",
+          "file": "app.spec.ts",
+          "line": 158,
+          "column": 1
+        },
+        {
+          "title": "trocar modelo: seletor abre, mostra aviso e fecha",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11798,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:02:20.111Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 36512,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:01:42.048Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-8343bd9d943a8be80cd9",
+          "file": "app.spec.ts",
+          "line": 170,
+          "column": 1
+        },
+        {
+          "title": "toque: arrastar com um dedo gira a câmera",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "toque: perfil mobile",
+                  "location": {
+                    "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                    "line": 187,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 4960,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:02:31.926Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "toque: perfil mobile",
+                      "location": {
+                        "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                        "line": 187,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 32755,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:02:18.576Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-63010a2643bfdb5143b1",
+          "file": "app.spec.ts",
+          "line": 186,
+          "column": 1
+        },
+        {
+          "title": "layout empilhado no celular sem overflow horizontal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "perfil mobile",
+                  "location": {
+                    "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                    "line": 215,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 70,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:02:36.901Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "perfil mobile",
+                      "location": {
+                        "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                        "line": 215,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 13569,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:02:51.344Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-3507cf852ed80d3e82ca",
+          "file": "app.spec.ts",
+          "line": 214,
+          "column": 1
+        },
+        {
+          "title": "fallback: GLB indisponível usa malha procedural",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5069,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:02:36.980Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6346,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:03:04.923Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-70d37a01c0a32b692e45",
+          "file": "app.spec.ts",
+          "line": 231,
+          "column": 1
+        },
+        {
+          "title": "fallback: navegador sem WebGL mostra aviso",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3900,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:02:42.061Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 891,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:03:11.284Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-9032482104b3d09ad84d",
+          "file": "app.spec.ts",
+          "line": 238,
+          "column": 1
+        },
+        {
+          "title": "movimento reduzido: aplicação continua funcional",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-1440x900",
+              "projectName": "desktop-1440x900",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6834,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:02:45.980Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile-390x844",
+              "projectName": "mobile-390x844",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4803,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-11T23:03:12.188Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-6460ab7b64ce9f04ae5a",
+          "file": "app.spec.ts",
+          "line": 251,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T22:59:15.804Z",
+    "duration": 242839.086,
+    "expected": 22,
+    "skipped": 4,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

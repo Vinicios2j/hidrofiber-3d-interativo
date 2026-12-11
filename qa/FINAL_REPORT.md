@@ -1,0 +1,78 @@
+# Relatório final de QA — APROVADO COM RESSALVAS
+
+Data: 2026-12-11. Ambiente: Linux, Node 24.22, Chromium do Playwright 1.65.2.
+
+## Resumo
+
+| Verificação | Resultado |
+| --- | --- |
+| TypeScript (`tsc -b`) | sem erros |
+| ESLint | sem erros nem avisos |
+| Build de produção | ok (JS inicial 76 kB gzip; visualizador 3D 295 kB gzip carregado sob demanda; GLB 420 kB) |
+| Testes unitários (Vitest) | **52/52** aprovados |
+| Testes E2E (Playwright) | **22/22** aprovados (11 casos × 2 perfis, 4 pulados por não se aplicarem ao perfil) |
+| `npm audit` | 0 vulnerabilidades |
+| Erros de console | nenhum nos testes de carga, água, ocupantes e movimento reduzido |
+| Requisições externas | nenhuma (teste "não depende de CDN externa") |
+
+## O que foi testado
+
+- **Água:** ligar (enche progressivamente), desligar (pausa — nível não muda em 0,8 s), esvaziar (até 0%),
+  slider em 0/25/50/75/100%. Unitário: em 11 níveis, **todos** os vértices da superfície ficam dentro da seção
+  interna da cavidade naquela altura com recuo ≥ 3 mm e do lado de dentro do casco; 100% fica 12 cm abaixo da borda.
+- **Ocupantes:** E2E adiciona 1 a 1 até 12 (botão "+" desabilita) e remove até 0; slider. Unitário: para cada
+  quantidade de 1 a 12, sem interseção corpo×corpo (folga ≥ 5 mm) e corpo×casco além da tolerância; pés no fundo;
+  corpos dentro da projeção do spa. Inspeção visual: perspectiva e vista superior com 12.
+- **Câmera:** arrastar gira; roda aproxima até o mínimo (2,4 m) e afasta até o máximo (12 m); ângulo polar não passa
+  de 1,42 rad (não vê por baixo); recentralizar após arrastar (regressão BUG-001); teclado (setas, −, R); toque com um
+  dedo gira e pinça aproxima (eventos de toque reais via CDP).
+- **Tela cheia:** entra (área ≥ 90% da altura da tela) e sai.
+- **Trocar modelo:** diálogo abre, mostra o New Vancouver selecionado e o aviso de novos modelos, fecha por Esc e por seleção.
+- **Responsivo:** mobile empilhado, controles abaixo da cena (não a cobrem), sem overflow horizontal.
+- **Fallbacks:** GLB 404 → malha procedural; sem WebGL → aviso, controles continuam na página; movimento reduzido.
+- **Geometria:** medidas exatas do casco TS e do GLB (2,92 × 0,96 × 2,22 m), malha fechada, normais orientadas,
+  seções aninhadas, 12 encostos, jatos sobre a superfície (< 6 mm), GLB sem texturas nem URLs externas.
+
+## Desempenho medido
+
+`npx tsx scripts/measure-perf.ts http://127.0.0.1:4173/ gpu`:
+
+| Perfil | Modelo pronto | Vazio | Água 75% + 12 ocupantes |
+| --- | --- | --- | --- |
+| Desktop 1440×900, GPU AMD RX 580 | 984 ms | 60,0 fps | 60,0 fps |
+| Viewport 390×844 (emulação, mesma GPU) | 882 ms | 60,2 fps | 60,0 fps |
+
+60 fps é o teto do `requestAnimationFrame`. Em renderização por software (SwiftShader, sem GPU) a cena cai para
+5–18 fps, o que só serve para comparar estados. **Não houve teste em celular físico.**
+
+## Screenshots (reais, build de produção)
+
+`docs/screenshots/`: `desktop-vazio`, `desktop-cheio`, `desktop-12-ocupantes`, `cena-vazio-detalhe`, `cena-agua-50`,
+`cena-12-ocupantes-detalhe`, `cena-12-ocupantes-topo`, `mobile-vazio`, `mobile-cheio-ocupantes`, `mobile-cena-12-ocupantes`.
+As capturas mobile de página inteira mostram o cabeçalho fixo no meio da imagem (efeito da captura `fullPage`).
+
+## Limitações conhecidas
+
+1. **Geometria interna hipotética.** Sem CAD/medidas do fabricante; volume da hipótese (~2.294 L a 100%) difere dos
+   2.000 L informados.
+2. **Capacidade não validada.** 12 manequins cabem sem interseção no modelo, em arranjo apertado; isso não é
+   validação ergonômica.
+3. **Contato com o casco tolerado até 2 cm** nas partes de apoio (pelve, costas, coxas, pés, cabeça); colisões são
+   por cápsulas, não por malha.
+4. **Ondulação da água** (±3,5 mm) pode, com nível rente ao banco, deixar o banco aparecer por instantes; não atravessa
+   paredes (ondulação é nula na borda).
+5. **Jatos** são ilustrativos (66 no modelo; a página informa 12 na configuração Intermediária).
+6. Testes automatizados não substituem aprovação visual humana; a inspeção visual foi feita nas capturas listadas.
+7. Sem teste em Safari/iOS e em aparelho físico; em navegadores sem Fullscreen API em elementos (iPhone) é usado
+   um modo tela cheia por CSS, testado apenas no código, não em aparelho.
+8. Aviso do R3F no console em modo dev: `THREE.Clock` obsoleto (vem da biblioteca, não afeta o uso).
+
+## Totais
+
+- Executados: 52 unitários + 22 E2E + tsc + ESLint + build + npm audit + 2 medições de desempenho + 10 capturas inspecionadas.
+- Aprovados: todos. Reprovados: 0. Não executados: 4 E2E pulados por não se aplicarem ao perfil (intencional).
+- Bugs encontrados: 3 (BUG-001, BUG-002, BUG-003). Corrigidos: 3. Pendentes: 0.
+- Cobertura medida: ver `qa/COVERAGE.md` (lógica ~95–100%; componentes de UI cobertos só por E2E, sem percentual).
+
+**Status: APROVADO COM RESSALVAS** — funcional e sem falhas pendentes; ressalvas: geometria interna e
+acomodação hipotéticas, sem teste em aparelho móvel físico nem em Safari.

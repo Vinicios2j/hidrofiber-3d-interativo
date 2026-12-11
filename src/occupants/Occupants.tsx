@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { SpaModelConfig } from '../model/types.ts';
 import { buildBody, type Capsule } from './body.ts';
 
@@ -35,69 +36,58 @@ function torsoTransform(l: Capsule, r: Capsule) {
   return { mid, q, len, sx: (halfSpread + l.radius) / l.radius };
 }
 
+/**
+ * Manequim: as peças são posicionadas e fundidas em duas malhas (pele e roupa de banho),
+ * reduzindo de ~19 para 2 draw calls por ocupante.
+ */
 function Mannequin({ seatIndex, caps, skin, swim }: { seatIndex: number; caps: Capsule[]; skin: THREE.Material; swim: THREE.Material }) {
-  const torso = useMemo(() => {
-    const l = caps.find((c) => c.part === 'torsoL');
-    const r = caps.find((c) => c.part === 'torsoR');
-    if (!l || !r) return null;
-    const t = torsoTransform(l, r);
-    return { ...t, radius: l.radius, geo: new THREE.CapsuleGeometry(l.radius, t.len, 8, 20) };
-  }, [caps]);
-  const parts = useMemo(
-    () =>
-      caps
-        .filter((c) => c.part !== 'torsoL' && c.part !== 'torsoR')
-        .map((c) => {
-        const { mid, q, len } = capsuleTransform(c);
-        const geo = c.part === 'head' ? new THREE.SphereGeometry(c.radius, 20, 16) : new THREE.CapsuleGeometry(c.radius, Math.max(len, 0.001), 6, 14);
-        return { c, mid, q, geo };
-      }),
-    [caps],
-  );
-  // bermuda/maiô cobrindo o terço superior das coxas
-  const trunks = useMemo(
-    () =>
-      caps
-        .filter((c) => c.part === 'thighL' || c.part === 'thighR')
-        .map((c) => {
-          const b: [number, number, number] = [c.a[0] + (c.b[0] - c.a[0]) * 0.38, c.a[1] + (c.b[1] - c.a[1]) * 0.38, c.a[2] + (c.b[2] - c.a[2]) * 0.38];
-          const { mid, q, len } = capsuleTransform({ ...c, b });
-          return { mid, q, geo: new THREE.CapsuleGeometry(c.radius + 0.006, len, 4, 14) };
-        }),
-    [caps],
-  );
-  useEffect(
-    () => () => {
-      parts.forEach((p) => p.geo.dispose());
-      trunks.forEach((p) => p.geo.dispose());
-      torso?.geo.dispose();
-    },
-    [parts, trunks, torso],
-  );
   // ocupantes ímpares usam maiô (tronco coberto); pares, apenas bermuda
   const torsoCovered = seatIndex % 2 === 1;
+  const geos = useMemo(() => {
+    const skinParts: THREE.BufferGeometry[] = [];
+    const swimParts: THREE.BufferGeometry[] = [];
+    const place = (geo: THREE.BufferGeometry, mid: THREE.Vector3, q: THREE.Quaternion, scale = new THREE.Vector3(1, 1, 1)) => {
+      geo.applyMatrix4(new THREE.Matrix4().compose(mid, q, scale));
+      return geo;
+    };
+    for (const c of caps) {
+      if (c.part === 'torsoL' || c.part === 'torsoR') continue;
+      const { mid, q, len } = capsuleTransform(c);
+      const isHead = c.part === 'head';
+      const geo = isHead ? new THREE.SphereGeometry(c.radius, 20, 16) : new THREE.CapsuleGeometry(c.radius, Math.max(len, 0.001), 6, 14);
+      (c.part === 'pelvis' ? swimParts : skinParts).push(place(geo, mid, q, isHead ? new THREE.Vector3(0.86, 1, 0.94) : undefined));
+    }
+    const l = caps.find((c) => c.part === 'torsoL');
+    const r = caps.find((c) => c.part === 'torsoR');
+    if (l && r) {
+      const t = torsoTransform(l, r);
+      const geo = place(new THREE.CapsuleGeometry(l.radius, t.len, 8, 20), t.mid, t.q, new THREE.Vector3(t.sx, 1, 0.98));
+      (torsoCovered ? swimParts : skinParts).push(geo);
+    }
+    // bermuda cobrindo o terço superior das coxas
+    for (const c of caps.filter((k) => k.part === 'thighL' || k.part === 'thighR')) {
+      const b: [number, number, number] = [c.a[0] + (c.b[0] - c.a[0]) * 0.38, c.a[1] + (c.b[1] - c.a[1]) * 0.38, c.a[2] + (c.b[2] - c.a[2]) * 0.38];
+      const { mid, q, len } = capsuleTransform({ ...c, b });
+      swimParts.push(place(new THREE.CapsuleGeometry(c.radius + 0.006, len, 4, 14), mid, q));
+    }
+    const merge = (list: THREE.BufferGeometry[]) => {
+      const m = mergeGeometries(list.map((g) => (g.index ? g.toNonIndexed() : g)));
+      list.forEach((g) => g.dispose());
+      return m;
+    };
+    return { skin: merge(skinParts), swim: merge(swimParts) };
+  }, [caps, torsoCovered]);
+  useEffect(
+    () => () => {
+      geos.skin.dispose();
+      geos.swim.dispose();
+    },
+    [geos],
+  );
   return (
     <group name={`Occupant_${seatIndex}`}>
-      {parts.map(({ c, mid, q, geo }, i) => {
-        const isSwim = c.part === 'pelvis';
-        const scale: [number, number, number] = c.part === 'head' ? [0.86, 1, 0.94] : [1, 1, 1];
-        return (
-          <mesh key={i} geometry={geo} position={mid} quaternion={q} scale={scale} material={isSwim ? swim : skin} castShadow />
-        );
-      })}
-      {torso && (
-        <mesh
-          geometry={torso.geo}
-          position={torso.mid}
-          quaternion={torso.q}
-          scale={[torso.sx, 1, 0.98]}
-          material={torsoCovered ? swim : skin}
-          castShadow
-        />
-      )}
-      {trunks.map(({ mid, q, geo }, i) => (
-        <mesh key={`t${i}`} geometry={geo} position={mid} quaternion={q} material={swim} castShadow />
-      ))}
+      <mesh geometry={geos.skin} material={skin} castShadow />
+      <mesh geometry={geos.swim} material={swim} castShadow />
     </group>
   );
 }
