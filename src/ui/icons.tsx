@@ -53,3 +53,11 @@ export const IconPerson = () => (
     <path d="M5 21c0-4 3-7 7-7s7 3 7 7" />
   </svg>
 );
+
+export const IconBubbles = () => (
+  <svg {...base}>
+    <circle cx="8" cy="15" r="4" />
+    <circle cx="16" cy="8" r="2.6" />
+    <circle cx="17.5" cy="16.5" r="1.6" />
+  </svg>
+);

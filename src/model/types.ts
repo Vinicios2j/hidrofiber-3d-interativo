@@ -81,6 +81,20 @@ export interface MaterialConfig {
   waterOpacity: number;
 }
 
+/**
+ * Bica DEMONSTRATIVA de enchimento (hipótese visual, não é a posição real da válvula de
+ * entrada do fabricante). Separada dos jatos de hidromassagem.
+ */
+export interface InletSpec {
+  id: string;
+  /** Saída da bica (m). */
+  origin: Vec3;
+  /** Velocidade inicial ilustrativa do filete (m/s). */
+  velocity: Vec3;
+  /** Normal da parede onde a bica está fixada (aponta para fora da cavidade). */
+  wallNormal: Vec3;
+}
+
 export interface SpaModelConfig {
   id: string;
   name: string;
@@ -95,6 +109,8 @@ export interface SpaModelConfig {
   glbPath: string | null;
   shell: ShellParams;
   water: { maxLevelY: number };
+  /** Bicas demonstrativas de enchimento (geradas por scripts/find-inlets.ts e validadas em teste). */
+  inlets: InletSpec[];
   seats: SeatPose[];
   /** Ordem em que os assentos são ocupados ao adicionar pessoas. */
   seatFillOrder: string[];

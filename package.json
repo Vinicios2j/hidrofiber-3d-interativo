@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "model:inlets": "tsx scripts/find-inlets.ts",
     "model:spec": "tsx scripts/generate-spec.ts",
     "model:glb": "npm run model:spec && blender --background --factory-startup --python scripts/blender_build_spa.py -- models/new-vancouver.spec.json public/models/new-vancouver.glb"
   },

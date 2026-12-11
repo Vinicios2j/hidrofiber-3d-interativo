@@ -5,6 +5,9 @@ import type { CameraApi } from '../camera/CameraRig.tsx';
 import type { SpaModelConfig } from '../model/types.ts';
 import { SceneErrorBoundary } from '../scene/SpaModel.tsx';
 import { SpaScene } from '../scene/SpaScene.tsx';
+import { fxStats } from '../effects/WaterSystem.tsx';
+import { resolveQuality, type QualityLevel, type QualityPreference } from '../quality.ts';
+import type { WaterStatus } from '../state/spaState.ts';
 import { hasWebGL, useLowPowerDevice, useReducedMotion } from '../utils/env.ts';
 import { IconExpand, IconReset, IconShrink } from './icons.tsx';
 
@@ -19,6 +22,20 @@ function Loader() {
   );
 }
 
+/** Nome do renderizador WebGL (para diagnóstico e detecção de renderização por software). */
+function rendererName(ctx: WebGLRenderingContext | WebGL2RenderingContext): string {
+  try {
+    const ext = ctx.getExtension('WEBGL_debug_renderer_info');
+    return String(ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER));
+  } catch {
+    return 'desconhecido';
+  }
+}
+
+export function isSoftwareRenderer(name: string): boolean {
+  return /swiftshader|llvmpipe|softpipe|software|basic render driver/i.test(name);
+}
+
 function SceneFailure() {
   return (
     <div className="viewer-fallback" role="alert">
@@ -31,12 +48,24 @@ function SceneFailure() {
 export function SpaViewer({
   config,
   waterPct,
+  waterStatus,
+  inflow,
+  massage,
   occupants,
+  overflowLimited,
+  qualityPref,
+  onQualityResolved,
   onReady,
 }: {
   config: SpaModelConfig;
   waterPct: number;
+  waterStatus: WaterStatus;
+  inflow: boolean;
+  massage: boolean;
   occupants: number;
+  overflowLimited: boolean;
+  qualityPref: QualityPreference;
+  onQualityResolved?: (q: QualityLevel) => void;
   onReady?: () => void;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -46,7 +75,12 @@ export function SpaViewer({
   const [source, setSource] = useState<'glb' | 'procedural' | null>(null);
   const reducedMotion = useReducedMotion();
   const lowPower = useLowPowerDevice();
-  const [dprMax, setDprMax] = useState(lowPower ? 1.5 : 2);
+  // "auto": econômico em aparelho fraco ou quando o monitor de desempenho detecta queda
+  const [declined, setDeclined] = useState(false);
+  // renderização por software (SwiftShader/llvmpipe): o Auto escolhe Econômico desde o início
+  const [software, setSoftware] = useState(false);
+  const quality = resolveQuality(qualityPref, lowPower || software, declined);
+  useEffect(() => onQualityResolved?.(quality.level), [quality.level, onQualityResolved]);
 
   useEffect(() => {
     const on = () => setFullscreen(document.fullscreenElement === wrap.current);
@@ -105,6 +139,7 @@ export function SpaViewer({
   // expõe a API da câmera para testes automatizados (somente leitura/diagnóstico)
   useEffect(() => {
     (window as unknown as { __spaCamera?: () => CameraApi | null }).__spaCamera = () => camera.current;
+    (window as unknown as { __spaFx?: () => typeof fxStats }).__spaFx = () => ({ ...fxStats });
   }, []);
 
   const cssFullscreen = fullscreen && !document.fullscreenElement;
@@ -116,6 +151,9 @@ export function SpaViewer({
       data-model-source={source ?? 'loading'}
       data-water={Math.round(waterPct)}
       data-occupants={occupants}
+      data-massage={massage ? 'on' : 'off'}
+      data-quality={quality.level}
+      data-water-status={waterStatus}
     >
       <div
         className="viewer-canvas"
@@ -129,28 +167,38 @@ export function SpaViewer({
           <SceneErrorBoundary fallback={<SceneFailure />} onError={(e) => console.error('[spa] falha na cena 3D:', e)}>
             <Canvas
               shadows="percentage"
-              dpr={[1, dprMax]}
+              dpr={[1, quality.dprMax]}
               camera={{ position: config.camera.position, fov: config.camera.fov, near: 0.05, far: 60 }}
               gl={{ antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }}
               frameloop="always"
               onCreated={({ gl, scene }) => {
                 if (import.meta.env.DEV) (window as unknown as { __spaDebug?: unknown }).__spaDebug = { gl, scene };
+                const renderer = rendererName(gl.getContext());
+                if (isSoftwareRenderer(renderer)) setSoftware(true);
+                // diagnóstico de recursos da GPU (somente leitura; usado nos testes de limpeza)
+                (window as unknown as { __spaStats?: unknown }).__spaStats = () => ({
+                  geometries: gl.info.memory.geometries,
+                  textures: gl.info.memory.textures,
+                  programs: gl.info.programs?.length ?? 0,
+                  calls: gl.info.render.calls,
+                  dpr: gl.getPixelRatio(),
+                  renderer,
+                  software: isSoftwareRenderer(renderer),
+                });
               }}
             >
-              <PerformanceMonitor onDecline={() => setDprMax(1)} onIncline={() => setDprMax(lowPower ? 1.5 : 2)} />
+              <PerformanceMonitor onDecline={() => setDeclined(true)} />
               <AdaptiveDpr pixelated={false} />
               <Suspense fallback={null}>
                 <SpaScene
                   config={config}
                   waterPct={waterPct}
+                  inflow={inflow}
+                  massage={massage}
                   occupants={occupants}
                   cameraApi={camera}
                   reducedMotion={reducedMotion}
-                  quality={
-                    lowPower
-                      ? { shadowMapSize: 1024, contactShadowRes: 256, envResolution: 128 }
-                      : { shadowMapSize: 2048, contactShadowRes: 512, envResolution: 256 }
-                  }
+                  quality={quality}
                   onModelSource={setSource}
                 />
               </Suspense>
@@ -179,6 +227,13 @@ export function SpaViewer({
         >
           {fullscreen ? <IconShrink /> : <IconExpand />}
         </button>
+      </div>
+      <div className="viewer-status" aria-hidden="true">
+        <span className={`status-chip status-chip--${waterStatus.toLowerCase()}`}>
+          {waterStatus} · {Math.round(waterPct)}%
+        </span>
+        <span className={`status-chip${massage ? ' status-chip--on' : ''}`}>Hidromassagem {massage ? 'ligada' : 'desligada'}</span>
+        {overflowLimited && <span className="status-chip status-chip--warn">Nível limitado ao máximo</span>}
       </div>
       {source === 'procedural' && <p className="viewer-note">Modelo carregado em modo alternativo (malha procedural).</p>}
     </div>

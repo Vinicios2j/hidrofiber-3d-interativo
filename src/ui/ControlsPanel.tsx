@@ -1,10 +1,29 @@
 import type { Dispatch } from 'react';
-import type { SpaAction, SpaState } from '../state/spaState.ts';
-import { IconDrain, IconMinus, IconPause, IconPerson, IconPlus, IconSwap, IconWater } from './icons.tsx';
+import type { QualityLevel, QualityPreference } from '../quality.ts';
+import { waterStatus, type SpaAction, type SpaState } from '../state/spaState.ts';
+import { IconBubbles, IconDrain, IconMinus, IconPause, IconPerson, IconPlus, IconSwap, IconWater } from './icons.tsx';
 
-export function ControlsPanel({ state, dispatch, onOpenCatalog }: { state: SpaState; dispatch: Dispatch<SpaAction>; onOpenCatalog: () => void }) {
-  const pct = Math.round(state.waterPct);
-  const status = state.waterMode === 'filling' ? 'Enchendo…' : state.waterMode === 'draining' ? 'Esvaziando…' : pct === 0 ? 'Vazio' : pct === 100 ? 'Cheio' : 'Pausado';
+const QUALITY_OPTIONS: { value: QualityPreference; label: string }[] = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'alto', label: 'Alto' },
+  { value: 'economico', label: 'Econômico' },
+];
+
+export function ControlsPanel({
+  state,
+  dispatch,
+  qualityLevel,
+  onOpenCatalog,
+}: {
+  state: SpaState;
+  dispatch: Dispatch<SpaAction>;
+  qualityLevel: QualityLevel | null;
+  onOpenCatalog: () => void;
+}) {
+  // floor/ceil evitam mostrar "100%" antes de encher de fato (ou "0%" com água)
+  const raw = state.waterPct;
+  const pct = raw > 0 && raw < 1 ? 1 : raw > 99 && raw < 100 ? 99 : Math.round(raw);
+  const status = waterStatus(state);
   return (
     <section className="controls" aria-label="Controles do configurador">
       <fieldset className="control-group">
@@ -12,13 +31,13 @@ export function ControlsPanel({ state, dispatch, onOpenCatalog }: { state: SpaSt
           <IconWater /> Água
         </legend>
         <div className="btn-row">
-          <button type="button" className="btn btn--solid" onClick={() => dispatch({ type: 'water/fill' })} aria-pressed={state.waterMode === 'filling'} disabled={pct >= 100}>
+          <button type="button" className="btn btn--solid" onClick={() => dispatch({ type: 'water/fill' })} aria-pressed={state.waterMode === 'filling'} disabled={raw >= 100}>
             <IconWater /> Ligar água
           </button>
           <button type="button" className="btn btn--ghost" onClick={() => dispatch({ type: 'water/pause' })} disabled={state.waterMode === 'idle'}>
             <IconPause /> Desligar
           </button>
-          <button type="button" className="btn btn--ghost" onClick={() => dispatch({ type: 'water/drain' })} aria-pressed={state.waterMode === 'draining'} disabled={pct <= 0}>
+          <button type="button" className="btn btn--ghost" onClick={() => dispatch({ type: 'water/drain' })} aria-pressed={state.waterMode === 'draining'} disabled={raw <= 0}>
             <IconDrain /> Esvaziar
           </button>
         </div>
@@ -39,6 +58,34 @@ export function ControlsPanel({ state, dispatch, onOpenCatalog }: { state: SpaSt
           aria-valuetext={`${pct}% do nível visual`}
           style={{ ['--fill' as string]: `${pct}%` }}
         />
+        {state.overflowLimited && (
+          <p className="control-warning" role="status" data-testid="overflow-warning">
+            Nível limitado ao máximo: o deslocamento dos ocupantes ultrapassaria o limite, e o excedente é considerado escoado (simulação ilustrativa).
+          </p>
+        )}
+      </fieldset>
+
+      <fieldset className="control-group">
+        <legend>
+          <IconBubbles /> Hidromassagem <span className="legend-tag">demonstrativa</span>
+        </legend>
+        <button
+          type="button"
+          className={`btn ${state.massage ? 'btn--solid' : 'btn--ghost'} btn--wide`}
+          onClick={() => dispatch({ type: 'massage/toggle' })}
+          aria-pressed={state.massage}
+          data-testid="massage-toggle"
+        >
+          <IconBubbles /> {state.massage ? 'Desligar hidromassagem' : 'Ligar hidromassagem'}
+        </button>
+        <p className="control-hint" aria-live="polite" data-testid="massage-output">
+          {state.massage
+            ? state.waterPct > 0
+              ? 'Ligada: bolhas apenas nos jatos cobertos pela água.'
+              : 'Ligada, mas sem água: os jatos secos não funcionam.'
+            : 'Desligada.'}{' '}
+          Posição e número de jatos ilustrativos, não configuração hidráulica oficial.
+        </p>
       </fieldset>
 
       <fieldset className="control-group">
@@ -70,6 +117,28 @@ export function ControlsPanel({ state, dispatch, onOpenCatalog }: { state: SpaSt
           aria-valuetext={`${state.occupants} de ${state.maxOccupants} ocupantes`}
           style={{ ['--fill' as string]: `${(state.occupants / state.maxOccupants) * 100}%` }}
         />
+      </fieldset>
+
+      <fieldset className="control-group">
+        <legend>Qualidade gráfica</legend>
+        <div className="segmented" role="radiogroup" aria-label="Qualidade gráfica">
+          {QUALITY_OPTIONS.map((o) => (
+            <label key={o.value} className={`segmented-opt${state.quality === o.value ? ' is-active' : ''}`}>
+              <input
+                type="radio"
+                name="quality"
+                value={o.value}
+                checked={state.quality === o.value}
+                onChange={() => dispatch({ type: 'quality/set', quality: o.value })}
+              />
+              {o.label}
+            </label>
+          ))}
+        </div>
+        <p className="control-hint" data-testid="quality-output">
+          Em uso: {qualityLevel === 'economico' ? 'Econômico' : qualityLevel === 'alto' ? 'Alto' : '—'}
+          {state.quality === 'auto' ? ' (automático)' : ''}
+        </p>
       </fieldset>
 
       <div className="control-group control-group--model">

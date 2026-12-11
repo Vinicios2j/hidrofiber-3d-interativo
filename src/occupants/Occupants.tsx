@@ -40,7 +40,19 @@ function torsoTransform(l: Capsule, r: Capsule) {
  * Manequim: as peças são posicionadas e fundidas em duas malhas (pele e roupa de banho),
  * reduzindo de ~19 para 2 draw calls por ocupante.
  */
-function Mannequin({ seatIndex, caps, skin, swim }: { seatIndex: number; caps: Capsule[]; skin: THREE.Material; swim: THREE.Material }) {
+function Mannequin({
+  seatIndex,
+  caps,
+  skin,
+  swim,
+  castShadow,
+}: {
+  seatIndex: number;
+  caps: Capsule[];
+  skin: THREE.Material;
+  swim: THREE.Material;
+  castShadow: boolean;
+}) {
   // ocupantes ímpares usam maiô (tronco coberto); pares, apenas bermuda
   const torsoCovered = seatIndex % 2 === 1;
   const geos = useMemo(() => {
@@ -86,13 +98,13 @@ function Mannequin({ seatIndex, caps, skin, swim }: { seatIndex: number; caps: C
   );
   return (
     <group name={`Occupant_${seatIndex}`}>
-      <mesh geometry={geos.skin} material={skin} castShadow />
-      <mesh geometry={geos.swim} material={swim} castShadow />
+      <mesh geometry={geos.skin} material={skin} castShadow={castShadow} />
+      <mesh geometry={geos.swim} material={swim} castShadow={castShadow} />
     </group>
   );
 }
 
-export function Occupants({ config, count }: { config: SpaModelConfig; count: number }) {
+export function Occupants({ config, count, castShadow = true }: { config: SpaModelConfig; count: number; castShadow?: boolean }) {
   const skin = useMemo(() => new THREE.MeshStandardMaterial({ name: 'MannequinSkin', color: SKIN, roughness: 0.62, metalness: 0 }), []);
   const swims = useMemo(
     () => SWIM_COLORS.map((c, i) => new THREE.MeshStandardMaterial({ name: `Swimwear_${i}`, color: c, roughness: 0.55 })),
@@ -117,7 +129,7 @@ export function Occupants({ config, count }: { config: SpaModelConfig; count: nu
   return (
     <group name="Occupants">
       {seats.slice(0, count).map(({ seat, caps }, i) => (
-        <Mannequin key={seat.id} seatIndex={i} caps={caps} skin={skin} swim={swims[i % swims.length]} />
+        <Mannequin key={seat.id} seatIndex={i} caps={caps} skin={skin} swim={swims[i % swims.length]} castShadow={castShadow} />
       ))}
     </group>
   );

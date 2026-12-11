@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DEFAULT_MODEL_ID, getModel } from './catalog/catalog.ts';
-import { initialState, spaReducer } from './state/spaState.ts';
+import type { QualityLevel } from './quality.ts';
+import { initialState, spaReducer, waterStatus } from './state/spaState.ts';
 import { CatalogDialog } from './ui/CatalogDialog.tsx';
 import { ControlsPanel } from './ui/ControlsPanel.tsx';
 import { formatMeters } from './ui/format.ts';
@@ -27,6 +28,9 @@ export default function App() {
   const config = getModel(state.modelId);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const viewerRef = useRef<HTMLDivElement>(null);
+  const [qualityLevel, setQualityLevel] = useState<QualityLevel | null>(null);
+  const onQualityResolved = useCallback((q: QualityLevel) => setQualityLevel(q), []);
+  const status = waterStatus(state);
 
   // animação do nível da água (encher/esvaziar progressivo)
   useEffect(() => {
@@ -134,10 +138,20 @@ export default function App() {
           <section className="hero-visual" id="configurador" aria-label="Configurador 3D" ref={viewerRef}>
             <div className="visual-card">
               <Suspense fallback={<ViewerPlaceholder />}>
-                <SpaViewer config={config} waterPct={state.waterPct} occupants={state.occupants} />
+                <SpaViewer
+                  config={config}
+                  waterPct={state.waterPct}
+                  waterStatus={status}
+                  inflow={state.waterMode === 'filling'}
+                  massage={state.massage}
+                  occupants={state.occupants}
+                  overflowLimited={state.overflowLimited}
+                  qualityPref={state.quality}
+                  onQualityResolved={onQualityResolved}
+                />
               </Suspense>
             </div>
-            <ControlsPanel state={state} dispatch={dispatch} onOpenCatalog={() => setCatalogOpen(true)} />
+            <ControlsPanel state={state} dispatch={dispatch} qualityLevel={qualityLevel} onOpenCatalog={() => setCatalogOpen(true)} />
             <p className="disclaimer" role="note">
               Simulação ilustrativa. Geometria interna e acomodação sujeitas à validação do fabricante.
             </p>

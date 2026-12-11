@@ -61,6 +61,12 @@ export const NEW_VANCOUVER: SpaModelConfig = {
   glbPath: 'models/new-vancouver.glb',
   shell,
   water: { maxLevelY: 0.84 },
+  // Hipótese demonstrativa: duas bicas nas cabeceiras, entre o assento central e o canto,
+  // com o filete caindo no poço sem tocar casco nem manequins (npm run model:inlets).
+  inlets: [
+    { id: 'inlet-A', origin: [1.278, 0.9, -0.2361], velocity: [-1.5, 0.6, 0], wallNormal: [1, 0, 0] },
+    { id: 'inlet-B', origin: [-1.278, 0.9, 0.2361], velocity: [1.5, 0.6, 0], wallNormal: [-1, 0, 0] },
+  ],
   seats: computeSeats(profile, shell, NEW_VANCOUVER_LAYOUT),
   seatFillOrder: [
     'long-A-1',
