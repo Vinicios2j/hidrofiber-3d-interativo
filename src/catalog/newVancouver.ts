@@ -81,7 +81,7 @@ export const NEW_VANCOUVER: SpaModelConfig = {
     target: [0, 0.3, 0],
     fov: 34,
     minDistance: 2.4,
-    maxDistance: 9,
+    maxDistance: 12,
     minPolarAngle: 0.12,
     maxPolarAngle: 1.42,
   },

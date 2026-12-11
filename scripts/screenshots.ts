@@ -30,6 +30,7 @@ const shots: { name: string; w: number; h: number; water: number; occ: number; v
   { name: 'cena-agua-50', w: 1440, h: 900, water: 50, occ: 0, viewerOnly: true },
   { name: 'mobile-vazio', w: 390, h: 844, water: 0, occ: 0 },
   { name: 'mobile-cheio-ocupantes', w: 390, h: 844, water: 100, occ: 6 },
+  { name: 'mobile-cena-12-ocupantes', w: 390, h: 844, water: 75, occ: 12, viewerOnly: true },
 ];
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -47,7 +48,16 @@ for (const s of shots) {
   }
   await page.waitForTimeout(1500);
   const file = `${out}/${s.name}.png`;
-  if (s.viewerOnly) await page.locator('.visual-card').screenshot({ path: file });
+  if (s.viewerOnly) {
+    // rola o cartão para logo abaixo do cabeçalho fixo e recorta pela caixa visível
+    await page.locator('.visual-card').evaluate((el) => {
+      el.scrollIntoView({ block: 'start' });
+      window.scrollBy(0, -(document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0) - 8);
+    });
+    await page.waitForTimeout(300);
+    const box = (await page.locator('.visual-card').boundingBox())!;
+    await page.screenshot({ path: file, clip: box });
+  }
   else if (mobile) await page.screenshot({ path: file, fullPage: true });
   else await page.screenshot({ path: file });
   console.log('ok', file);

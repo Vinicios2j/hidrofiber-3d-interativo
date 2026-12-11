@@ -1,10 +1,24 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react';
 import { DEFAULT_MODEL_ID, getModel } from './catalog/catalog.ts';
 import { initialState, spaReducer } from './state/spaState.ts';
 import { CatalogDialog } from './ui/CatalogDialog.tsx';
 import { ControlsPanel } from './ui/ControlsPanel.tsx';
 import { formatMeters } from './ui/format.ts';
-import { SpaViewer } from './ui/SpaViewer.tsx';
+// o bundle 3D (three/R3F) é carregado sob demanda, depois do conteúdo da página
+const SpaViewer = lazy(() => import('./ui/SpaViewer.tsx').then((m) => ({ default: m.SpaViewer })));
+
+function ViewerPlaceholder() {
+  return (
+    <div className="viewer">
+      <div className="viewer-canvas">
+        <div className="viewer-loading" role="status">
+          <span className="spinner" aria-hidden="true" />
+          Preparando visualizador 3D…
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const NAV = ['Home', 'Banheiras', 'SPAs', 'Ofurôs', 'Quem somos'];
 
@@ -119,7 +133,9 @@ export default function App() {
 
           <section className="hero-visual" id="configurador" aria-label="Configurador 3D" ref={viewerRef}>
             <div className="visual-card">
-              <SpaViewer config={config} waterPct={state.waterPct} occupants={state.occupants} />
+              <Suspense fallback={<ViewerPlaceholder />}>
+                <SpaViewer config={config} waterPct={state.waterPct} occupants={state.occupants} />
+              </Suspense>
             </div>
             <ControlsPanel state={state} dispatch={dispatch} onOpenCatalog={() => setCatalogOpen(true)} />
             <p className="disclaimer" role="note">

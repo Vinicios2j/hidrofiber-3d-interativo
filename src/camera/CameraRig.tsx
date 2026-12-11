@@ -13,13 +13,44 @@ export interface CameraApi {
   snapshot: () => { distance: number; azimuth: number; polar: number };
 }
 
-/** Distância que enquadra a caixa (comprimento × largura × altura) no campo de visão. */
-export function fitDistance(dim: { length: number; width: number; height: number }, fovDeg: number, aspect: number): number {
-  const radius = 0.5 * Math.hypot(dim.length, dim.width, dim.height);
-  const vFov = (fovDeg * Math.PI) / 180;
-  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
-  const fov = Math.min(vFov, hFov);
-  return (radius / Math.sin(fov / 2)) * 0.8;
+/**
+ * Menor distância (ao longo da direção configurada) em que os 8 cantos da caixa
+ * externa do spa (incluindo os encostos acima da borda) cabem no campo de visão,
+ * com margem. BUG-002: a versão anterior usava a esfera envolvente × 0,8 e cortava
+ * o produto em telas quadradas (celular).
+ */
+export function fitDistance(
+  dim: { length: number; width: number; height: number },
+  fovDeg: number,
+  aspect: number,
+  dir: [number, number, number] = [1, 1, 1],
+  target: [number, number, number] = [0, dim.height / 2, 0],
+  margin = 0.95,
+): number {
+  const d = new THREE.Vector3(...dir).normalize();
+  const up = new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3().crossVectors(up, d).normalize();
+  const camUp = new THREE.Vector3().crossVectors(d, right).normalize();
+  const tv = Math.tan(((fovDeg * Math.PI) / 180) / 2) * margin;
+  const th = tv * aspect;
+  const top = dim.height + 0.08; // encostos sobre a borda
+  const corners: THREE.Vector3[] = [];
+  for (const x of [-dim.length / 2, dim.length / 2])
+    for (const y of [0, top]) for (const z of [-dim.width / 2, dim.width / 2]) corners.push(new THREE.Vector3(x, y, z).sub(new THREE.Vector3(...target)));
+  const fits = (dist: number) =>
+    corners.every((c) => {
+      const depth = dist - c.dot(d);
+      if (depth <= 0.01) return false;
+      return Math.abs(c.dot(right)) / depth <= th && Math.abs(c.dot(camUp)) / depth <= tv;
+    });
+  let lo = 0.5;
+  let hi = 50;
+  for (let i = 0; i < 50; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
 }
 
 export function CameraRig({
@@ -43,16 +74,23 @@ export function CameraRig({
     const aspect = size.width / Math.max(1, size.height);
     const target = new THREE.Vector3(...config.target);
     const dir = new THREE.Vector3(...config.position).sub(target).normalize();
-    const dist = THREE.MathUtils.clamp(fitDistance(dimensions, config.fov, aspect), config.minDistance, config.maxDistance);
+    const d: [number, number, number] = [dir.x, dir.y, dir.z];
+    const dist = THREE.MathUtils.clamp(fitDistance(dimensions, config.fov, aspect, d, config.target), config.minDistance, config.maxDistance);
     home.current = { pos: target.clone().add(dir.multiplyScalar(dist)), target };
   }, [config, dimensions, size.width, size.height]);
 
   const applyHome = () => {
     const c = controls.current;
     if (!c || !home.current) return;
+    // BUG-001: zera a inércia (damping) pendente antes de reposicionar; sem isso a
+    // rotação residual do último arraste continuava após o reset.
+    const damping = c.enableDamping;
+    c.enableDamping = false;
+    c.update();
     camera.position.copy(home.current.pos);
     c.target.copy(home.current.target);
     c.update();
+    c.enableDamping = damping;
     invalidate();
   };
 

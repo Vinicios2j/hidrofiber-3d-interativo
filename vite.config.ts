@@ -7,15 +7,6 @@ export default defineConfig({
   plugins: [react()],
   build: {
     chunkSizeWarningLimit: 1600,
-    rollupOptions: {
-      output: {
-        manualChunks(id: string) {
-          if (id.includes('node_modules/three')) return 'three';
-          if (id.includes('node_modules/@react-three')) return 'r3f';
-          return undefined;
-        },
-      },
-    },
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],
