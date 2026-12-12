@@ -39,6 +39,7 @@ export interface WaMessage {
   error: string | null;
   createdAt: string;
   updatedAt: string;
+  version?: number;
 }
 
 export const REAL_MODE_CONFIRMATION = 'ATIVAR ENVIOS REAIS';

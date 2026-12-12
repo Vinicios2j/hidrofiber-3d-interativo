@@ -72,8 +72,14 @@ export function LogisticsProvider({ children }: { children: ReactNode }) {
     void checkBackend();
   }, [checkBackend]);
 
+  // BUG-010: o evento SSE com o estado final pode chegar antes da resposta do POST; guardamos o
+  // último estado de cada mensagem para reconciliar quando a resposta chegar.
+  const latestMsg = useRef(new Map<string, WaMessage>());
   const applyMessage = useCallback(
     (m: WaMessage) => {
+      const known = latestMsg.current.get(m.id);
+      if (known && (known.version ?? 0) > (m.version ?? 0)) return; // atualização velha
+      latestMsg.current.set(m.id, m);
       setWa((w) => {
         const i = w.messages.findIndex((x) => x.id === m.id);
         const messages = i >= 0 ? w.messages.map((x) => (x.id === m.id ? m : x)) : [m, ...w.messages].slice(0, 200);
@@ -89,7 +95,11 @@ export function LogisticsProvider({ children }: { children: ReactNode }) {
     if (!hasWaToken()) return;
     try {
       const [status, settings, msgs] = await Promise.all([wa.status(), wa.settings(), wa.messages()]);
-      setWa((w) => ({ ...w, status, settings, messages: msgs.messages, error: null }));
+      for (const m of msgs.messages) {
+        const k = latestMsg.current.get(m.id);
+        if (!k || (k.version ?? 0) <= (m.version ?? 0)) latestMsg.current.set(m.id, m);
+      }
+      setWa((w) => ({ ...w, status, settings, messages: msgs.messages.map((m) => latestMsg.current.get(m.id) ?? m), error: null }));
     } catch (e) {
       setWa((w) => ({ ...w, error: (e as Error).message }));
     }
@@ -157,7 +167,8 @@ export function LogisticsProvider({ children }: { children: ReactNode }) {
         if (r.skipped) dispatch({ type: 'notify/update', id: base.id, patch: { status: 'bloqueado', detail: r.reason ?? 'desativada' } });
         else if (r.duplicate) dispatch({ type: 'notify/update', id: base.id, patch: { status: 'duplicado', remoteId: r.message?.id, detail: 'O backend já tinha esta mensagem.' } });
         else if (r.message) {
-          dispatch({ type: 'notify/update', id: base.id, patch: { status: r.message.status, remoteId: r.message.id, detail: r.message.error ?? undefined } });
+          const m = latestMsg.current.get(r.message.id) ?? r.message;
+          dispatch({ type: 'notify/update', id: base.id, patch: { status: m.status, remoteId: m.id, detail: m.error ?? undefined } });
           applyMessage(r.message);
         }
       } catch (e) {

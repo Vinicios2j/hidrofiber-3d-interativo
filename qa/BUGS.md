@@ -137,6 +137,26 @@
   o teste antigo não foi alterado.
 - **Reteste:** suíte do 3D 22/22 (4 pulados por perfil). **Status:** corrigido.
 
+## BUG-010 — Notificações ficavam "Na fila / 0 tentativas" na tela mesmo processadas pelo backend
+
+- **Gravidade:** alta (operador não sabe se a mensagem saiu)
+- **Data:** 2026-12-12
+- **Arquivos:** `src/logistics/LogisticsContext.tsx` (notify/applyMessage), `server/src/queue.ts`
+- **Funcionalidade:** histórico de envios e feed de notificações com backend conectado
+- **Reprodução:** backend conectado em modo demonstração → confirmar venda / começar rota → histórico e
+  acompanhamento mostram "Na fila", "0 tentativa(s)". `server/.data/messages.json` mostrava as mesmas mensagens como
+  `simulado`, `attempts: 1` (o worker funcionava).
+- **Causa raiz:** corrida entre canais. O backend processa a mensagem logo após enfileirar e publica "simulado"
+  pelo SSE; esse evento chegava ao navegador **antes** da resposta do `POST /api/notifications`. (1) O feed do
+  acompanhamento ainda não conhecia o id remoto e descartava o evento; (2) ao chegar a resposta (retrato
+  `na_fila`, 0 tentativas), `applyMessage(r.message)` **sobrescrevia** o estado correto no histórico.
+- **Correção:** cada mensagem do backend ganhou `version` (incrementa a cada mudança); o navegador guarda o último
+  estado por id e descarta atualizações mais antigas; a resposta do POST é reconciliada com o último evento. A
+  chave de duplicidade passou a incluir o modo (`demo:`/`real:`), para uma simulação nunca bloquear nem virar envio real.
+- **Teste de regressão:** E2E "BUG-010: no modo demonstração a fila é processada…" — falhou antes da correção
+  (feed só com "Na fila") e passa depois.
+- **Status:** corrigido.
+
 ## Falhas de teste que não eram bugs da aplicação
 
 - Tolerância `toBeCloseTo(…, 9)` em coordenadas float32 da água (diferença 2×10⁻⁸ m): tolerância ajustada para 1 µm,

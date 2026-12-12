@@ -380,6 +380,45 @@ test('integração WhatsApp (backend de teste): token, QR, conexão, modo real c
   expect(external).toEqual([]);
 });
 
+test('BUG-010: no modo demonstração a fila é processada e a tela não fica presa em "Na fila"', async ({ page, isMobile, request }) => {
+  test.skip(isMobile, 'um só cliente do backend de teste compartilhado');
+  await open(page);
+  await tab(page, 'Integração WhatsApp');
+  await page.getByLabel('Token de administrador').fill('token-e2e-local');
+  await page.getByRole('button', { name: 'Entrar no painel' }).click();
+  const panel = page.getByTestId('wa-panel');
+  await panel.getByRole('button', { name: 'Conectar WhatsApp' }).click();
+  await expect(panel.getByTestId('wa-qr')).toBeVisible();
+  await request.post('http://127.0.0.1:3399/api/__fake/scan', { headers: { authorization: 'Bearer token-e2e-local' } });
+  await expect(panel.getByTestId('wa-state')).toHaveText('Conectado');
+  await expect(panel.getByTestId('wa-mode')).toContainText('Demonstração');
+  // pedido novo confirmado pelo vendedor + rota iniciada: várias notificações em sequência
+  await tab(page, 'Vendas');
+  await page.getByTestId('pending-orders').getByRole('button', { name: 'Assumir e confirmar' }).click();
+  const cs = page.getByTestId('confirm-sale');
+  await cs.getByLabel('Vendedor que assume').selectOption({ index: 1 });
+  await cs.getByLabel(/Revisei o endereço/).check();
+  await cs.getByLabel(/Confirmo a venda/).check();
+  await cs.getByRole('button', { name: 'Confirmar venda' }).click();
+  await tab(page, 'Expedição');
+  await page.getByRole('button', { name: /Montar roteiro com 4 paradas/ }).click();
+  await page.getByLabel('Revisei a ordem, o motorista, o veículo e as janelas').check();
+  await page.getByRole('button', { name: 'Confirmar roteiro' }).click();
+  await page.getByRole('button', { name: 'Abrir tela do motorista' }).click();
+  await page.getByRole('button', { name: 'Começar rota' }).click();
+  await tab(page, 'Acompanhamento');
+  const feed = page.getByTestId('notifications');
+  await expect(feed).toContainText('Simulada');
+  await expect(feed).not.toContainText('Na fila', { timeout: 5000 });
+  await tab(page, 'Integração WhatsApp');
+  const hist = panel.getByTestId('wa-history');
+  await expect(hist.locator('tr', { hasText: 'Pedido confirmado' }).first()).toContainText('Simulada');
+  await expect(hist).not.toContainText('Na fila', { timeout: 5000 });
+  await expect(hist).not.toContainText('demo · 0 tentativa');
+  await panel.getByRole('button', { name: 'Desconectar e apagar sessão' }).click();
+  await expect(panel.getByTestId('wa-state')).toHaveText('Desconectado');
+});
+
 test('backend desligado: painel explica e notificações ficam simuladas', async ({ page }) => {
   await page.route('**/api/**', (r) => r.fulfill({ status: 502, body: '' }));
   await open(page);

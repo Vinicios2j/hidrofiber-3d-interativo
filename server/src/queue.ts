@@ -47,6 +47,8 @@ export interface Message {
   sentAt: string | null;
   nextAttemptAt: string | null;
   remoteId: string | null;
+  /** cresce a cada mudança: o cliente descarta atualizações fora de ordem */
+  version: number;
 }
 
 export interface Sender {
@@ -118,16 +120,18 @@ export class MessageQueue extends EventEmitter {
     this.msgFile.write(this.messages);
   }
   private touch(m: Message, patch: Partial<Message>) {
-    Object.assign(m, patch, { updatedAt: new Date(this.now()).toISOString() });
+    Object.assign(m, patch, { updatedAt: new Date(this.now()).toISOString(), version: (m.version ?? 0) + 1 });
     this.save();
     this.emit('message', this.view(m));
   }
 
   enqueue(input: { key: string; kind: Message['kind']; orderId: string | null; orderCode: string | null; to: string; text: string }): { duplicate: boolean; message: Message } {
+    // o modo faz parte da chave: uma mensagem simulada nunca impede (nem vira) um envio real
+    input = { ...input, key: `${this.settings.mode}:${input.key}` };
     const dup = this.messages.find((m) => m.key === input.key && ACTIVE.includes(m.status));
     if (dup) return { duplicate: true, message: this.view(dup) };
     const iso = new Date(this.now()).toISOString();
-    const m: Message = { id: randomUUID(), ...input, mode: this.settings.mode, status: 'na_fila', attempts: 0, error: null, createdAt: iso, updatedAt: iso, sentAt: null, nextAttemptAt: null, remoteId: null };
+    const m: Message = { id: randomUUID(), ...input, mode: this.settings.mode, status: 'na_fila', attempts: 0, error: null, createdAt: iso, updatedAt: iso, sentAt: null, nextAttemptAt: null, remoteId: null, version: 1 };
     if (m.mode === 'real' && !this.settings.allowlist.includes(m.to)) {
       m.status = 'bloqueado';
       m.error = 'Número fora da lista de números autorizados para testes.';
