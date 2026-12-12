@@ -27,7 +27,13 @@ const app = createApp({
   log: (m) => console.log(`[backend] ${new Date().toLocaleTimeString('pt-BR')} ${m}`),
 });
 
-const p = await app.start(port);
+const p = await app.start(port).catch(async (e: NodeJS.ErrnoException) => {
+  if (e.code !== 'EADDRINUSE') throw e;
+  console.error(`[backend] A porta ${port} já está em uso: provavelmente o backend já está rodando em outro terminal.`);
+  console.error('[backend] Use o que já está aberto, ou feche-o (Ctrl+C naquele terminal) e rode de novo.');
+  await app.close().catch(() => {});
+  process.exit(1);
+});
 console.log(`[backend] API em http://127.0.0.1:${p}/api/v1 (somente loopback; o navegador e o celular usam o proxy do Vite)`);
 console.log(`[backend] driver WhatsApp: ${driver === 'fake' ? 'FALSO — só para testes' : 'whatsapp-web.js'}; modo padrão: DEMONSTRAÇÃO`);
 console.log(`[backend] login: no próprio computador use "Entrar neste computador"; senhas temporárias em ${join(dataDir, 'credenciais-demo.txt')}`);

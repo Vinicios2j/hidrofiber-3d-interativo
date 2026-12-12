@@ -484,7 +484,13 @@ export function createApp(o: AppOptions) {
     token,
     fake: () => fake,
     async start(port: number, host = '127.0.0.1') {
-      await new Promise<void>((r) => server.listen(port, host, r));
+      await new Promise<void>((r, j) => {
+        server.once('error', j);
+        server.listen(port, host, () => {
+          server.off('error', j);
+          r();
+        });
+      });
       // migração: banco novo (sem preferência gravada) + sessão whatsapp-web.js já salva em disco → reconecta (só conecta; modo continua demonstração)
       const fresh = kvGet(db, 'whatsapp.settings') === undefined;
       if (fresh && o.driver !== 'fake' && o.authDir && existsSync(join(o.authDir, 'session-hidrofiber-demo'))) queue.updateSettings({ autoConnect: true });
