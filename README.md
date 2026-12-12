@@ -68,7 +68,10 @@ npm run model:glb
 - **Mouse:** arraste para girar · roda para zoom
 - **Toque:** um dedo gira · pinça aproxima
 - **Teclado (visualizador focado):** setas giram · `+`/`−` zoom · `R` recentraliza · `F` tela cheia
-- **Água:** Ligar água (enche aos poucos), Desligar (pausa), Esvaziar (baixa aos poucos) ou o controle deslizante 0–100%.
+- **Água:** Ligar água (bicas demonstrativas enchem com filetes e respingos), Desligar (pausa), Esvaziar (baixa aos poucos) ou o controle deslizante 0–100%. Status Vazio/Enchendo/Pausado/Cheio/Esvaziando.
+- **Hidromassagem (demonstrativa):** bolhas só nos jatos submersos.
+- **Qualidade:** Auto, Alto (refração) ou Econômico.
+- Detalhes da V2: [docs/AGUA-REALISMO-V2.md](docs/AGUA-REALISMO-V2.md).
   O percentual é o **nível visual**, não litros nem volume.
 - **Ocupantes:** botões −/+ (um a um) ou controle deslizante 0–12.
 - **Trocar modelo:** abre o catálogo (hoje só o New Vancouver).

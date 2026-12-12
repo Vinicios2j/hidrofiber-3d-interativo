@@ -21,3 +21,12 @@
 | Visual | screenshots reais + inspeção | vazio, 50%, cheio, 12 ocupantes (perspectiva e topo), desktop e mobile |
 | Desempenho | scripts/measure-perf.ts | FPS por rAF (software rendering) |
 | Dependências | npm audit | vulnerabilidades conhecidas |
+
+## V2 — água e realismo
+
+| Tipo | Ferramenta | Escopo |
+| --- | --- | --- |
+| Unitário | Vitest | volume×nível, encher/pausar/esvaziar, limite, slider, independência de FPS (30 vs 144 Hz), deslocamento e aviso, bicas sem colisão, partículas dentro da cavidade/fora dos corpos, jatos secos, ondulações, pools, contorno da superfície em 11 níveis, perfis |
+| E2E | Playwright (GPU ou SwiftShader) | enchimento animado, limite, slider, hidromassagem, deslocamento, qualidade + liberação de recursos, redimensionamento, recursos de GPU estáveis, aba oculta, movimento reduzido, teclado |
+| Visual | `scripts/screenshots-v2.ts` | 0/25/50/75/100 % × 0/6/12 ocupantes, desktop 1440×900 e mobile 390×844, extras e vídeo |
+| Desempenho | `scripts/measure-perf-v2.ts` | FPS e tempos de quadro por perfil e estado, GPU e software |

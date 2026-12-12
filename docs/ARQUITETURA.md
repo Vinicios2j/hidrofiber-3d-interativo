@@ -73,3 +73,10 @@ Cada modelo é um `SpaModelConfig` (`src/model/types.ts`) com: `glbPath`, `dimen
 - O configurador pode virar um componente embutível (`<SpaViewer config=… />` + `ControlsPanel`) ou um
   iframe; a página atual é só a moldura de demonstração.
 - `window.__spaCamera` é um gancho de diagnóstico usado pelos testes; remover ou proteger antes de produção.
+
+## V2 — água e realismo
+
+Ver [AGUA-REALISMO-V2.md](AGUA-REALISMO-V2.md). Em resumo: `src/water/volume.ts` (volume ↔ nível com corpos),
+`src/effects/sim.ts` (partículas e ondulações, passo fixo), `src/effects/WaterSystem.tsx` (superfície, filetes,
+bolhas, passe de refração), `src/water/waterShader.ts` (shader da água e cáusticas), `src/quality.ts` (perfis).
+`src/water/Water.tsx` foi removido.

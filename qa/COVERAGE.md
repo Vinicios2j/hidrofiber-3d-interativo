@@ -18,3 +18,19 @@ Componentes React/Three (`App`, `SpaViewer`, `ControlsPanel`, `CatalogDialog`, `
 `Occupants.tsx`, `CameraRig.tsx`, `env.ts`) aparecem com 0% na tabela acima porque são exercitados **apenas pelos
 testes E2E** (Playwright), que não coletam cobertura. A cobertura funcional deles está listada em `qa/TEST_HISTORY.md`;
 não é declarado nenhum percentual para eles.
+
+## V2 (2026-12-11, `vitest run --coverage --coverage.include='src/**'`)
+
+| Escopo | Instruções | Ramos | Funções | Linhas |
+| --- | --- | --- | --- | --- |
+| Total `src/` | 55,54 % | 51,16 % | 35,35 % | 57,44 % |
+| `effects/sim.ts` | 96,67 % | 93,57 % | 100 % | 97,37 % |
+| `water/volume.ts` | 97,61 % | 89,28 % | 100 % | 100 % |
+| `water/waterSurface.ts` | 98,61 % | 85,71 % | 100 % | 100 % |
+| `state/spaState.ts` | 96 % | 96,15 % | 100 % | 95,23 % |
+| `effects/cavity.ts` | 96,96 % | 83,33 % | 100 % | 100 % |
+| `effects/inlet.ts` | 54 % | 12,5 % | 66,66 % | 58,13 % |
+| `WaterSystem.tsx`, `SpaViewer.tsx`, `waterShader.ts` | 0 % | 0 % | 0 % | 0 % |
+
+Os componentes de renderização não têm cobertura unitária; são exercitados por E2E e inspeção visual,
+cuja cobertura não foi medida.

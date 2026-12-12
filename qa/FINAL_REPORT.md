@@ -1,3 +1,24 @@
+# Relatório final de QA — V2 (água e realismo): APROVADO COM RESSALVAS
+
+Data: 2026-12-11. Branch `agua-realismo-v2`. Detalhes em `docs/AGUA-REALISMO-V2.md`.
+
+| Item | Resultado |
+| --- | --- |
+| Testes executados | 86 unitários + 48 E2E (2 perfis) |
+| Aprovados | 86 unitários; 43 E2E |
+| Reprovados | 0 |
+| Não executados | 5 E2E pulados por não se aplicarem ao perfil (mouse/teclado no mobile; toque/layout empilhado no desktop) |
+| Bugs encontrados | 3 (BUG-004, existente desde a V1; BUG-005; BUG-006) |
+| Bugs corrigidos | 2 (BUG-004, BUG-005) |
+| Bugs pendentes | 1 (BUG-006, baixa gravidade, só em capturas headless raras) |
+| Cobertura medida | 55,5 % instruções de `src/`; lógica nova 54–98,6 %; renderização só por E2E |
+| Desempenho | GPU RX 580: 60 fps (vsync) em todos os casos; software: 5–18 fps; celular físico não medido |
+
+**Ressalvas:** BUG-006 aberto; desempenho em aparelhos reais não medido; refração é screen-space e cáusticas
+são aproximadas; bicas, vazão e volumes são hipóteses demonstrativas.
+
+---
+
 # Relatório final de QA — APROVADO COM RESSALVAS
 
 Data: 2026-12-11. Ambiente: Linux, Node 24.22, Chromium do Playwright 1.65.2.

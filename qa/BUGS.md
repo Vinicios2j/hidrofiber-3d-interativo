@@ -42,9 +42,64 @@
 - **Correção:** rolar o cartão para abaixo do cabeçalho e recortar pela caixa visível.
 - **Status:** corrigido.
 
+## BUG-004 — Recursos de GPU crescem sem parar durante o enchimento (existia na V1)
+
+- **Gravidade:** alta (vazamento de memória de GPU)
+- **Data:** 2026-12-11
+- **Arquivo:** `src/scene/SpaScene.tsx` (`ContactShadows` do drei)
+- **Funcionalidade:** cena 3D em qualquer interação que renderize de novo o `SpaScene`
+- **Reprodução:** ligar a água e ler `window.__spaStats()` a cada segundo.
+- **Esperado:** número de geometrias e texturas estável.
+- **Encontrado:** geometrias 17 → 200 e texturas 10 → 371 em 3 s de enchimento. Confirmado também no `master` (V1).
+- **Evidência:** teste E2E "BUG-004: recursos de GPU estáveis durante o enchimento" (falhava antes da correção).
+- **Causa raiz:** a prop `scale` do `ContactShadows` era um array novo a cada render; o drei recriava 2 render
+  targets e uma geometria a cada vez sem liberar os anteriores.
+- **Correção:** ambiente e sombra de contato em componentes memoizados com props estáveis (`useMemo`).
+- **Reteste:** 16 → 19 geometrias e estável; troca de perfil também estável. **Status:** corrigido.
+
+## BUG-005 — Retângulo onde a parede externa frontal some (perfil Alto)
+
+- **Gravidade:** alta (defeito visual evidente na vitrine)
+- **Data:** 2026-12-11
+- **Arquivo:** `src/water/waterShader.ts` / `src/effects/WaterSystem.tsx` (transmissão do `MeshPhysicalMaterial`)
+- **Funcionalidade:** superfície da água com refração
+- **Reprodução:** perfil Alto, água 50–100 %, capturas repetidas no mobile DPR 2 com GPU.
+- **Esperado:** casco sempre opaco.
+- **Encontrado:** em 2/24 e 1/40 capturas aparecia um retângulo onde se via o interior (ocupantes) através da
+  parede externa. 0/30 no Econômico, 0/40 com transmissão desligada.
+- **Evidência:** `qa/evidence/v2/BUG-005-ocupantes-atraves-da-parede.png`.
+- **Causa raiz (provável):** o passe de transmissão do three.js (render target com MSAA e resolução atrelada ao
+  DPR) produzia leitura de profundidade/cor incoerente de forma intermitente no driver usado. Reduzir a
+  resolução da transmissão não resolveu; limitar o DPR a 1,5 resolveu no mobile mas não no desktop (revertido).
+- **Correção:** a transmissão do three foi substituída por um passe de refração próprio, sem MSAA, com textura
+  de profundidade e teste de profundidade no shader; vale para a água e os filetes.
+- **Reteste:** 0/140 capturas no mobile DPR 2 e 0/80 no desktop com detector automático. **Status:** corrigido.
+
+## BUG-006 — Pontos escuros na borda frontal em capturas raras (perfil Alto, desktop)
+
+- **Gravidade:** baixa
+- **Data:** 2026-12-11
+- **Arquivo:** não identificado (suspeita: captura de tela do Chromium headless)
+- **Funcionalidade:** capturas de tela do visualizador
+- **Reprodução:** gerar a matriz de capturas no desktop com GPU; em ~1 a cada 30 capturas os bicos internos da
+  parede próxima aparecem como pontos escuros sobre a borda externa.
+- **Esperado:** borda branca contínua.
+- **Encontrado:** 1/30 capturas com 100 % no Alto, 0/30 no Econômico, 0/30 em 75 %; 0 de ~7.500 quadros lidos
+  com `readPixels` logo após cada renderização (0/2.223, 0/3.341, 0/1.982) nas mesmas sequências.
+- **Evidência:** `qa/evidence/v2/BUG-006-pontos-jatos-borda.png`, `qa/evidence/v2/BUG-006-borda-100-6.png`.
+- **Causa raiz:** não confirmada. Como os quadros renderizados pela aplicação nunca mostraram o defeito,
+  a hipótese é a captura do compositor pegar um buffer intermediário (por exemplo, o passe de refração).
+- **Correção:** nenhuma aplicada (3 tentativas de reprodução em quadro falharam). Capturas da matriz
+  regeneradas e conferidas visualmente sem o defeito.
+- **Status:** aberto, em observação. Verificar em navegador com janela (não headless) e em aparelho real.
+
 ## Falhas de teste que não eram bugs da aplicação
 
 - Tolerância `toBeCloseTo(…, 9)` em coordenadas float32 da água (diferença 2×10⁻⁸ m): tolerância ajustada para 1 µm,
   mantendo a exigência de recuo de 3 mm da parede.
 - Teste de toque no mobile disparava o gesto fora da área visível: o teste passou a rolar o visualizador para a tela.
 - Script de desempenho: o `tsx` injetava `__name` na função enviada ao navegador; o código passou a ir como string.
+- V2: o E2E do slider lia o nível antes de a animação convergir; o teste passou a esperar o valor (> 0,835 e
+  depois < 0,4) com `expect.poll`. Nenhuma tolerância da aplicação foi alterada.
+- V2: em renderização por software os E2E da água estouravam o tempo; o Auto passou a escolher Econômico
+  quando detecta SwiftShader/llvmpipe (comportamento da aplicação, coberto por teste) e os polls ficaram mais longos.

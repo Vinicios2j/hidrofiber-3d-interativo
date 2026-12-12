@@ -20,3 +20,21 @@
 
 Os 4 casos pulados são intencionais: mouse/roda e teclado físico só no desktop; toque e layout empilhado só no mobile.
 Evidências: `qa/evidence/e2e-results.json`, `docs/screenshots/*.png`.
+
+## V2 — água e realismo (branch `agua-realismo-v2`)
+
+| # | Etapa | Comando | Resultado |
+| --- | --- | --- | --- |
+| 16 | Unitários V2 incrementais | `npx vitest run` | 86/86 ok após correções do preenchimento da superfície (NaN inicial) |
+| 17 | Busca das bicas | `npm run model:inlets` | 2 bicas válidas; folga 23 mm parede / 7,3 mm corpo |
+| 18 | Recursos de GPU | `__spaStats()` em enchimento | BUG-004 (17 → 200 geometrias) → corrigido (16 → 19) |
+| 19 | E2E V2 (1ª rodada) | `npx playwright test` | 41 ok / 2 falhas (teste do slider lia cedo) → teste corrigido, 2/2 ok |
+| 20 | Inspeção visual repetida | detector de pixels em capturas | BUG-005 (2/24, 1/40) → refração própria → 0/140 mobile, 0/80 desktop |
+| 21 | Matriz 30 capturas + extras + vídeo | `scripts/screenshots-v2.ts … gpu` | BUG-006 em 1/30 (100 %/6, desktop); 0 em 7.500 quadros por `readPixels`; matriz regenerada limpa |
+| 22 | Rodada 3 V2: tsc, eslint, build | | sem erros |
+| 23 | Rodada 3 V2: unitários | `npx vitest run` | 86/86 ok |
+| 24 | Rodada 3 V2: E2E | `npx playwright test` | 43 ok / 0 falhas / 5 pulados (48) |
+| 25 | Dependências | `npm audit` | 0 vulnerabilidades |
+| 26 | Cobertura | `vitest --coverage --coverage.include='src/**'` | 55,5 % instruções / 57,4 % linhas |
+| 27 | Desempenho GPU | `measure-perf-v2.ts … gpu 4` | 60,0 fps em 12/12 casos (limitado por vsync) |
+| 28 | Desempenho software | `measure-perf-v2.ts … software 4` | 5,3–17,6 fps |
