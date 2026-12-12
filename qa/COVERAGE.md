@@ -34,3 +34,10 @@ não é declarado nenhum percentual para eles.
 
 Os componentes de renderização não têm cobertura unitária; são exercitados por E2E e inspeção visual,
 cuja cobertura não foi medida.
+
+## Logística + backend WhatsApp (2026-12-12, `--coverage.include='src/logistics/**' --coverage.include='server/src/**'`)
+
+Total 45,88 % instruções / 41,19 % ramos / 30,29 % funções / 46,72 % linhas. app.ts 88 %, queue.ts 92 %,
+manager.ts 80 %, persist.ts 92 %, store.ts 84 %, validation.ts 80 %, pdf.ts 91 %, notifications.ts 100 %,
+receiptPdf.ts 75 %, driver.ts 30 % (driver real não roda nos testes), index.ts 0 %. Componentes React,
+`waClient.ts` e `receiptFiles.ts`: 0 % unitário, cobertos só por E2E (cobertura E2E não medida).

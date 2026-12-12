@@ -1,3 +1,23 @@
+# Relatório final de QA — Logística + WhatsApp: APROVADO COM RESSALVAS
+
+Data: 2026-12-12. Branch `feature/logistica-demo`. Detalhes em `docs/LOGISTICA-DEMO.md`.
+
+| Item | Resultado |
+| --- | --- |
+| Testes executados | 126 unitários/integração + 66 E2E (2 perfis) |
+| Aprovados | 126; 58 E2E |
+| Reprovados | 0 |
+| Não executados | 8 E2E pulados por perfil; leitura do QR real e envio real não executados (dependem do usuário) |
+| Bugs encontrados / corrigidos / pendentes | 3 / 3 / 0 (BUG-007, BUG-008, BUG-009); BUG-006 da V2 segue aberto |
+| Cobertura medida | 45,9 % instruções de `src/logistics` + `server/src`; UI só por E2E |
+| Dependências | raiz 0; `server/` 17 vulnerabilidades transitivas de puppeteer/whatsapp-web.js |
+
+**Ressalvas:** envio real pelo WhatsApp não validado ponta a ponta (sem conta conectada); whatsapp-web.js não é
+oficial (risco de restrição da conta) e traz dependências vulneráveis; armazenamento local não é seguro para
+produção.
+
+---
+
 # Relatório final de QA — V2 (água e realismo): APROVADO COM RESSALVAS
 
 Data: 2026-12-11. Branch `agua-realismo-v2`. Detalhes em `docs/AGUA-REALISMO-V2.md`.

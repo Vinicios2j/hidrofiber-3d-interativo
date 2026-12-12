@@ -7,6 +7,59 @@ import { ControlsPanel } from './ui/ControlsPanel.tsx';
 import { formatMeters } from './ui/format.ts';
 // o bundle 3D (three/R3F) é carregado sob demanda, depois do conteúdo da página
 const SpaViewer = lazy(() => import('./ui/SpaViewer.tsx').then((m) => ({ default: m.SpaViewer })));
+// seção de logística: carregada só quando o visitante se aproxima dela (não atrasa o 3D)
+const LogisticsSection = lazy(() => import('./logistics/LogisticsSection.tsx'));
+
+function LogisticsLazy() {
+  const ref = useRef<HTMLElement>(null);
+  const [show, setShow] = useState(() => typeof location !== 'undefined' && location.hash === '#logistica');
+  // só começa a observar depois que o 3D terminou de carregar (modelo pronto), quando o visitante
+  // rola a página, ou após 8 s — o pacote 3D e o GLB têm prioridade
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (show || armed) return;
+    const arm = () => setArmed(true);
+    const ready = () => !!document.querySelector('.viewer[data-model-source]:not([data-model-source="loading"])');
+    if (ready()) return arm();
+    const mo = new MutationObserver(() => ready() && arm());
+    mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-model-source'], childList: true });
+    const onScroll = () => window.scrollY > 40 && arm();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const t = window.setTimeout(arm, 8000);
+    return () => {
+      mo.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      clearTimeout(t);
+    };
+  }, [show, armed]);
+  useEffect(() => {
+    if (show || !armed) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return setShow(true);
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setShow(true), { rootMargin: '300px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [show, armed]);
+  return (
+    <section id="logistica" ref={ref} className="logistics-slot" aria-labelledby="logistica-title" data-loaded={show}>
+      {show ? (
+        <Suspense
+          fallback={
+            <div className="logistics-loading" role="status">
+              <span className="spinner" aria-hidden="true" /> Carregando demonstração de logística…
+            </div>
+          }
+        >
+          <LogisticsSection />
+        </Suspense>
+      ) : (
+        <h2 id="logistica-title" className="sr-only">
+          Da venda à entrega, tudo conectado.
+        </h2>
+      )}
+    </section>
+  );
+}
 
 function ViewerPlaceholder() {
   return (
@@ -158,6 +211,8 @@ export default function App() {
           </section>
         </div>
       </main>
+
+      <LogisticsLazy />
 
       <footer className="site-footer">
         <div className="container footer-inner">

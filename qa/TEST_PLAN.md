@@ -30,3 +30,12 @@
 | E2E | Playwright (GPU ou SwiftShader) | enchimento animado, limite, slider, hidromassagem, deslocamento, qualidade + liberação de recursos, redimensionamento, recursos de GPU estáveis, aba oculta, movimento reduzido, teclado |
 | Visual | `scripts/screenshots-v2.ts` | 0/25/50/75/100 % × 0/6/12 ocupantes, desktop 1440×900 e mobile 390×844, extras e vídeo |
 | Desempenho | `scripts/measure-perf-v2.ts` | FPS e tempos de quadro por perfil e estado, GPU e software |
+
+## Logística + WhatsApp
+
+| Tipo | Ferramenta | Escopo |
+| --- | --- | --- |
+| Unitário | Vitest | CPF, telefone, CEP, links Waze/WhatsApp, reducer (vendas, expedição, motorista, comprovante), persistência sem dados sensíveis, PDF |
+| Integração | Vitest + HTTP real + driver falso | autenticação, origem, QR, SSE, sessão persistida, reconexão, fila, duplicidade, lista autorizada, modo real |
+| E2E | Playwright (preview 4174 + backend de teste 3399) | fluxo venda→entrega, reordenação, CPF inválido, divergência, terceiro, assinatura vazia, ocorrência, avanço, reset, PDF, ausência de chamadas externas, painel WhatsApp, regressão do 3D |
+| Manual | backend real | QR do WhatsApp Web gerado (sem leitura e sem envio) |

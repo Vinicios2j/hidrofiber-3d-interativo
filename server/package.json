@@ -1,0 +1,14 @@
+{
+  "name": "hidrofiber-whatsapp-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Backend local separado para a integração WhatsApp (whatsapp-web.js) da demonstração de logística.",
+  "type": "module",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "whatsapp-web.js": "^1.34.8"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5"
+  }
+}

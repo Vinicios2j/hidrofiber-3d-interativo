@@ -38,3 +38,20 @@ Evidências: `qa/evidence/e2e-results.json`, `docs/screenshots/*.png`.
 | 26 | Cobertura | `vitest --coverage --coverage.include='src/**'` | 55,5 % instruções / 57,4 % linhas |
 | 27 | Desempenho GPU | `measure-perf-v2.ts … gpu 4` | 60,0 fps em 12/12 casos (limitado por vsync) |
 | 28 | Desempenho software | `measure-perf-v2.ts … software 4` | 5,3–17,6 fps |
+
+## Logística + WhatsApp (branch `feature/logistica-demo`, 2026-12-12)
+
+| # | Etapa | Comando | Resultado |
+| --- | --- | --- | --- |
+| 29 | Unitários da logística | `vitest run tests/unit/logistica.test.ts` | 21 ok / 1 falha (teste: tamanho do slice) → 22/22 |
+| 30 | Integração do backend (driver falso) | `vitest run tests/unit/whatsapp-server.test.ts` | 18/18 |
+| 31 | QR real | backend real + `/api/connect` | falhou (BUG-008) → corrigido → QR gerado; não lido, nada enviado |
+| 32 | E2E logística (1ª rodada, desktop) | `playwright test logistica --project=desktop` | 5 ok / 3 falhas (2 do teste, 1 de carregamento antecipado) → corrigidos |
+| 33 | E2E logística (2 perfis) | `playwright test logistica` | 15 ok / 3 pulados após correções |
+| 34 | Suíte completa (rodada 2) | `playwright test` | 57 ok / 1 falha (BUG-009) → corrigido; 3D 22/22 |
+| 35 | Capturas | `scripts/screenshots-logistica.ts` | BUG-007 (assinatura em branco) → corrigido + regressão |
+| 36 | Rodada 3: tsc, eslint, build | | sem erros |
+| 37 | Rodada 3: unitários | `vitest run` | 126/126 |
+| 38 | Rodada 3: E2E | `playwright test` | 58 ok / 0 falhas / 8 pulados (66) |
+| 39 | Dependências | `npm audit` raiz / `server` | 0 / 17 (transitivas de puppeteer) |
+| 40 | Cobertura | `vitest --coverage` (`src/logistics`, `server/src`) | 45,9 % instruções |

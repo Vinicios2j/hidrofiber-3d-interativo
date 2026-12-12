@@ -14,7 +14,9 @@
     "test:e2e": "playwright test",
     "model:inlets": "tsx scripts/find-inlets.ts",
     "model:spec": "tsx scripts/generate-spec.ts",
-    "model:glb": "npm run model:spec && blender --background --factory-startup --python scripts/blender_build_spa.py -- models/new-vancouver.spec.json public/models/new-vancouver.glb"
+    "model:glb": "npm run model:spec && blender --background --factory-startup --python scripts/blender_build_spa.py -- models/new-vancouver.spec.json public/models/new-vancouver.glb",
+    "whatsapp": "tsx server/src/index.ts",
+    "whatsapp:fake": "HF_WA_DRIVER=fake HF_ADMIN_TOKEN=token-de-teste-local tsx server/src/index.ts"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

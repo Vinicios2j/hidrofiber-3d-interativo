@@ -93,6 +93,50 @@
   regeneradas e conferidas visualmente sem o defeito.
 - **Status:** aberto, em observação. Verificar em navegador com janela (não headless) e em aparelho real.
 
+## BUG-007 — Assinatura aparecia em branco no comprovante e no PDF
+
+- **Gravidade:** alta (comprovante sem assinatura visível)
+- **Data:** 2026-12-12
+- **Arquivo:** `src/logistics/ui/SignaturePad.tsx`
+- **Funcionalidade:** comprovante digital (assinatura em canvas)
+- **Reprodução:** concluir uma entrega e abrir o comprovante ou o PDF.
+- **Esperado:** traço visível. **Encontrado:** área vazia, embora o sistema dissesse "Assinatura registrada".
+- **Evidência:** capturas `desktop-07`/`mobile-07` da primeira geração (área de assinatura vazia).
+- **Causa raiz:** o canvas era dimensionado no `useEffect` do filho, que roda antes do `showModal()` do diálogo pai;
+  com o diálogo fechado o tamanho medido era 0, e o desenho ia para um canvas de 1×1 px.
+- **Correção:** `ResizeObserver` reconfigura o canvas quando ele ganha tamanho (só enquanto não há traço) e o
+  `pointerdown` confere o tamanho antes do primeiro traço.
+- **Teste de regressão:** o E2E do fluxo completo verifica largura real do canvas e pixels pintados após assinar.
+- **Reteste:** aprovado (desktop e mobile); PDF e capturas regenerados mostram a assinatura. A versão anterior não
+  foi reexecutada contra o novo teste. **Status:** corrigido.
+
+## BUG-008 — Backend real ficava preso ao iniciar com perfil de navegador inconsistente
+
+- **Gravidade:** média
+- **Data:** 2026-12-12
+- **Arquivo:** `server/src/driver.ts`
+- **Funcionalidade:** conectar WhatsApp (QR)
+- **Reprodução:** primeira tentativa de conexão falhou ("Waiting failed: 30000ms exceeded"); as seguintes, com o
+  mesmo perfil `server/.wwebjs_auth/session-hidrofiber-demo`, também falharam.
+- **Esperado:** QR Code. **Encontrado:** reconexões em sequência sem QR.
+- **Causa raiz (provável):** perfil do Chromium criado numa inicialização interrompida, nunca autenticado. Com
+  perfil novo o QR veio em ~2 s.
+- **Correção:** se a inicialização falha **sem** sessão autenticada (marcador `.autenticada` ausente), o perfil é
+  apagado antes da próxima tentativa. Sessões autenticadas nunca são apagadas automaticamente. Além disso,
+  `connect()` deixou de bloquear a requisição HTTP enquanto o navegador inicia.
+- **Reteste:** QR real gerado pelo backend. **Status:** corrigido (falha original não reproduzida de novo).
+
+## BUG-009 — Regressão: selo da logística duplicava o texto procurado pelo teste do 3D
+
+- **Gravidade:** baixa
+- **Data:** 2026-12-12
+- **Arquivo:** `src/logistics/LogisticsSection.tsx`
+- **Encontrado:** E2E "carrega página, cena 3D…" falhou por violação de modo estrito (dois elementos com
+  "Demonstração independente — tecnologia CAVAX").
+- **Correção:** o selo da seção passou a "Gestão & Logística · demonstração independente CAVAX · dados fictícios";
+  o teste antigo não foi alterado.
+- **Reteste:** suíte do 3D 22/22 (4 pulados por perfil). **Status:** corrigido.
+
 ## Falhas de teste que não eram bugs da aplicação
 
 - Tolerância `toBeCloseTo(…, 9)` em coordenadas float32 da água (diferença 2×10⁻⁸ m): tolerância ajustada para 1 µm,
@@ -103,3 +147,7 @@
   depois < 0,4) com `expect.poll`. Nenhuma tolerância da aplicação foi alterada.
 - V2: em renderização por software os E2E da água estouravam o tempo; o Auto passou a escolher Econômico
   quando detecta SwiftShader/llvmpipe (comportamento da aplicação, coberto por teste) e os polls ficaram mais longos.
+- Logística: contagem de alertas esperados (11 → 10; a quantidade padrão já é válida) e verificação "não contém
+  fraude" (o texto correto diz "Divergência não significa fraude") eram erros do teste. O teste de carga sob
+  demanda revelou que a seção era baixada antes do 3D no desktop — comportamento da aplicação corrigido (a seção
+  espera o modelo 3D ficar pronto, uma rolagem ou 8 s).

@@ -6,3 +6,8 @@ playwright-report
 .tools
 *.tsbuildinfo
 coverage/
+server/.data/
+server/.data-test/
+server/.wwebjs_auth/
+server/.wwebjs_cache/
+.wwebjs_cache/

@@ -72,6 +72,7 @@ npm run model:glb
 - **Hidromassagem (demonstrativa):** bolhas só nos jatos submersos.
 - **Qualidade:** Auto, Alto (refração) ou Econômico.
 - Detalhes da V2: [docs/AGUA-REALISMO-V2.md](docs/AGUA-REALISMO-V2.md).
+- **Gestão & Logística (demonstração):** abaixo do 3D — vendas, expedição, motorista, comprovante com assinatura e PDF, acompanhamento e integração WhatsApp local (`npm run whatsapp`). Ver [docs/LOGISTICA-DEMO.md](docs/LOGISTICA-DEMO.md).
   O percentual é o **nível visual**, não litros nem volume.
 - **Ocupantes:** botões −/+ (um a um) ou controle deslizante 0–12.
 - **Trocar modelo:** abre o catálogo (hoje só o New Vancouver).

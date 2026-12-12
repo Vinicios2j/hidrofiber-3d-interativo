@@ -872,3 +872,19 @@ input[type='range']::-moz-range-thumb {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Slot da seção de logística (carregada sob demanda) ---------- */
+.logistics-slot {
+  scroll-margin-top: 72px;
+  min-height: 480px;
+  background: #f4f8f6;
+  color: var(--ink);
+}
+.logistics-loading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-height: 480px;
+  color: var(--green-700);
+}
