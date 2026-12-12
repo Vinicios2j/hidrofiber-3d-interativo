@@ -17,6 +17,11 @@ export interface WaterUniforms {
   uChop: { value: number };
   /** [x, z, t0, amplitude] por ondulação. */
   uRipples: { value: Float32Array };
+  /** Cena opaca (sem a água) renderizada no render target de refração. */
+  uRefraction: { value: THREE.Texture | null };
+  uRefractionDepth: { value: THREE.Texture | null };
+  /** Tamanho do buffer de desenho em pixels (para converter gl_FragCoord em UV). */
+  uScreen: { value: THREE.Vector2 };
 }
 
 export function createWaterUniforms(): WaterUniforms {
@@ -29,6 +34,9 @@ export function createWaterUniforms(): WaterUniforms {
     uCaustic: { value: 0 },
     uChop: { value: 0 },
     uRipples: { value: ripples },
+    uRefraction: { value: null },
+    uRefractionDepth: { value: null },
+    uScreen: { value: new THREE.Vector2(1, 1) },
   };
 }
 
@@ -64,14 +72,18 @@ float spaWaveHeight(vec2 p) {
 `;
 
 /**
- * Material da lâmina d'água. "refraction" usa a transmissão do MeshPhysicalMaterial
- * (render target próprio do three.js com os objetos opacos — sem feedback de textura).
- * Sem refração, usa transparência com alfa por profundidade + Fresnel.
+ * Material da lâmina d'água.
+ * - "refraction": amostra um render target SEPARADO com a cena opaca sem a água (sem
+ *   feedback), deslocado pela normal animada; absorção de Beer-Lambert por canal conforme a
+ *   profundidade da coluna; Fresnel mistura com o reflexo do ambiente. Não usa a transmissão
+ *   interna do three.js (ver BUG-005).
+ * - sem refração (Econômico): transparência com alfa por profundidade + Fresnel.
  */
 export function createWaterMaterial(uniforms: WaterUniforms, opts: { refraction: boolean; color: string; opacity: number }): THREE.MeshPhysicalMaterial {
   const m = new THREE.MeshPhysicalMaterial({
     name: 'WaterSurface',
-    color: opts.refraction ? '#e4f8fb' : opts.color,
+    // com refração, a cor vem da textura refratada; o material contribui só com o reflexo
+    color: opts.refraction ? '#000000' : opts.color,
     roughness: 0.035,
     metalness: 0,
     ior: 1.333,
@@ -79,12 +91,7 @@ export function createWaterMaterial(uniforms: WaterUniforms, opts: { refraction:
     envMapIntensity: 1.25,
     side: THREE.FrontSide,
   });
-  if (opts.refraction) {
-    m.transmission = 1;
-    m.thickness = 1; // multiplicado pela profundidade da coluna no shader
-    m.attenuationColor = new THREE.Color('#3fb3bd');
-    m.attenuationDistance = 0.42;
-  } else {
+  if (!opts.refraction) {
     m.transparent = true;
     m.opacity = 1;
     m.depthWrite = false;
@@ -94,6 +101,9 @@ export function createWaterMaterial(uniforms: WaterUniforms, opts: { refraction:
     shader.uniforms.uTime = uniforms.uTime;
     shader.uniforms.uChop = uniforms.uChop;
     shader.uniforms.uRipples = uniforms.uRipples;
+    shader.uniforms.uRefraction = uniforms.uRefraction;
+    shader.uniforms.uRefractionDepth = uniforms.uRefractionDepth;
+    shader.uniforms.uScreen = uniforms.uScreen;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -120,7 +130,10 @@ transformed.y += spaWaveHeight(position.xz) * aEdge;`,
 ${WAVES_GLSL}
 varying float vEdge;
 varying float vDepth;
-varying vec2 vWaterXZ;`,
+varying vec2 vWaterXZ;
+uniform sampler2D uRefraction;
+uniform sampler2D uRefractionDepth;
+uniform vec2 uScreen;`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -138,12 +151,25 @@ varying vec2 vWaterXZ;`,
       );
     if (opts.refraction) {
       frag = frag.replace(
-        '#include <transmission_fragment>',
-        // deslocamento de refração limitado (evita amostrar objetos distantes na tela), mas
-        // absorção proporcional à profundidade real da coluna d'água
-        THREE.ShaderChunk.transmission_fragment
-          .replace('material.thickness = thickness;', 'float spaT = min(max(vDepth, 0.005), 0.07); material.thickness = thickness * spaT;')
-          .replace('material.attenuationDistance = attenuationDistance;', 'material.attenuationDistance = attenuationDistance * spaT / max(vDepth, 0.005);'),
+        '#include <opaque_fragment>',
+        `{
+  vec2 suv = gl_FragCoord.xy / uScreen;
+  vec3 nWr = inverseTransformDirection(normal, viewMatrix);
+  // deslocamento pela normal: mais forte onde a coluna é funda, limitado para não "puxar"
+  // pixels distantes da tela
+  vec2 off = nWr.xz * 0.045 * clamp(vDepth * 6.0, 0.15, 1.0);
+  vec2 uv = clamp(suv + off, vec2(0.001), vec2(0.999));
+  // não refrata objetos que estão À FRENTE da água (ex.: encosto na borda): usa o UV sem desvio
+  if (texture2D(uRefractionDepth, uv).r < gl_FragCoord.z) uv = suv;
+  vec3 refr = texture2D(uRefraction, uv).rgb;
+  // absorção de Beer-Lambert por canal (vermelho absorvido primeiro → tom verde-azulado)
+  vec3 tr = exp(-vec3(3.0, 0.85, 0.68) * vDepth);
+  vec3 scatter = vec3(0.012, 0.16, 0.19);
+  vec3 body = refr * tr + scatter * (1.0 - tr);
+  float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 5.0);
+  outgoingLight = body * (1.0 - fres) + outgoingLight;
+}
+#include <opaque_fragment>`,
       );
     } else {
       frag = frag.replace(

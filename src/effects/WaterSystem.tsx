@@ -1,4 +1,4 @@
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { computeJets } from '../model/details.ts';
@@ -121,6 +121,26 @@ export function WaterSystem({
   const surfaceMesh = useRef<THREE.Mesh>(null);
   const filledY = useRef(Number.NaN);
 
+  // ---- render target separado da refração (sem MSAA, resolução adaptada ao DPR) -------
+  const { gl, scene, camera } = useThree();
+  const refractionRT = useMemo(() => {
+    if (!quality.refraction) return null;
+    const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 0, depthBuffer: true });
+    rt.depthTexture = new THREE.DepthTexture(2, 2);
+    rt.texture.minFilter = THREE.LinearFilter;
+    rt.texture.generateMipmaps = false;
+    return rt;
+  }, [quality.refraction]);
+  useEffect(() => {
+    uniforms.uRefraction.value = refractionRT?.texture ?? null;
+    uniforms.uRefractionDepth.value = refractionRT?.depthTexture ?? null;
+    return () => {
+      refractionRT?.depthTexture?.dispose();
+      refractionRT?.dispose();
+    };
+  }, [refractionRT, uniforms]);
+  const drawSize = useMemo(() => new THREE.Vector2(), []);
+
   // ---- filetes ------------------------------------------------------------------------
   const streamGeos = useMemo(
     () =>
@@ -143,21 +163,23 @@ export function WaterSystem({
     [config.inlets],
   );
   const streamMat = useMemo(() => {
-    const m = new THREE.MeshPhysicalMaterial({ name: 'WaterStream', color: '#f2fdff', roughness: 0.03, ior: 1.333, envMapIntensity: 1.6, specularIntensity: 1 });
-    if (quality.refraction) {
-      m.transmission = 1;
-      m.thickness = 0.02;
-      m.attenuationColor = new THREE.Color('#bdeceb');
-      m.attenuationDistance = 0.3;
-    } else {
-      m.color.set('#d6f3f7');
-      m.transparent = true;
-      m.opacity = 0.62;
-      m.depthWrite = false;
-    }
-    return m;
-  }, [quality.refraction]);
+    // filete fino: transparente com reflexo forte (sem transmissão, ver BUG-005)
+    return new THREE.MeshPhysicalMaterial({
+      name: 'WaterStream',
+      color: '#d9f4f7',
+      roughness: 0.03,
+      ior: 1.333,
+      envMapIntensity: 2,
+      specularIntensity: 1,
+      clearcoat: 1,
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+    });
+  }, []);
   const streamMeshes = useRef<(THREE.Mesh | null)[]>([]);
+  const hideList = useMemo<(THREE.Object3D | null)[]>(() => [], []);
+  const hideVis = useMemo<boolean[]>(() => [], []);
 
   // ---- partículas instanciadas ---------------------------------------------------------
   const dropGeo = useMemo(() => new THREE.IcosahedronGeometry(1, 1), []);
@@ -361,6 +383,31 @@ export function WaterSystem({
     bubbleMesh.instanceMatrix.clearUpdateRanges();
     bubbleMesh.instanceMatrix.addUpdateRange(0, Math.max(16, nb * 16));
     bubbleMesh.instanceMatrix.needsUpdate = true;
+
+    // passada de refração: cena opaca sem água/filetes/respingos (sem feedback de textura)
+    if (refractionRT && hasWater && mesh) {
+      gl.getDrawingBufferSize(drawSize);
+      uniforms.uScreen.value.copy(drawSize);
+      // ~1 pixel CSS por texel: resolução cheia em DPR 1, reduzida em telas densas
+      const scale = Math.min(1, 1.25 / gl.getPixelRatio());
+      const w = Math.max(2, Math.floor(drawSize.x * scale));
+      const h = Math.max(2, Math.floor(drawSize.y * scale));
+      if (refractionRT.width !== w || refractionRT.height !== h) refractionRT.setSize(w, h);
+      hideList.length = 0;
+      hideList.push(mesh, dropMesh, ...streamMeshes.current);
+      for (let i = 0; i < hideList.length; i++) {
+        hideVis[i] = hideList[i]?.visible ?? false;
+        if (hideList[i]) hideList[i]!.visible = false;
+      }
+      const autoShadow = gl.shadowMap.autoUpdate;
+      gl.shadowMap.autoUpdate = false; // reaproveita o mapa de sombra do quadro
+      const prevTarget = gl.getRenderTarget();
+      gl.setRenderTarget(refractionRT);
+      gl.render(scene, camera);
+      gl.setRenderTarget(prevTarget);
+      gl.shadowMap.autoUpdate = autoShadow;
+      for (let i = 0; i < hideList.length; i++) if (hideList[i]) hideList[i]!.visible = hideVis[i];
+    }
 
     fxStats.levelY = y;
     fxStats.drops = sim.drops.alive;
