@@ -1,0 +1,68 @@
+html,
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #0d1f19;
+  background: #f4f8f6;
+  -webkit-text-size-adjust: 100%;
+}
+.dv-root {
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.dv-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: #073b2b;
+  color: #fff;
+}
+.dv-top strong {
+  display: block;
+  font-size: 1rem;
+}
+.dv-tag {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.dv-out {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+.dv-main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+.dv-hello {
+  margin: 0;
+}
+.dv-h {
+  font-size: 1.2rem;
+  margin: 0 0 10px;
+}
+.dv-routes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+input,
+select,
+textarea {
+  font-size: 16px; /* evita zoom automático no iOS */
+}

@@ -16,7 +16,9 @@
     "model:spec": "tsx scripts/generate-spec.ts",
     "model:glb": "npm run model:spec && blender --background --factory-startup --python scripts/blender_build_spa.py -- models/new-vancouver.spec.json public/models/new-vancouver.glb",
     "whatsapp": "tsx server/src/index.ts",
-    "whatsapp:fake": "HF_WA_DRIVER=fake HF_ADMIN_TOKEN=token-de-teste-local tsx server/src/index.ts"
+    "whatsapp:fake": "HF_WA_DRIVER=fake HF_ADMIN_TOKEN=token-de-teste-local tsx server/src/index.ts",
+    "backend": "tsx server/src/index.ts",
+    "lan": "HF_LAN=1 vite --port 5173"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

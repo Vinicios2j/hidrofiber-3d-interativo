@@ -55,3 +55,23 @@ Evidências: `qa/evidence/e2e-results.json`, `docs/screenshots/*.png`.
 | 38 | Rodada 3: E2E | `playwright test` | 58 ok / 0 falhas / 8 pulados (66) |
 | 39 | Dependências | `npm audit` raiz / `server` | 0 / 17 (transitivas de puppeteer) |
 | 40 | Cobertura | `vitest --coverage` (`src/logistics`, `server/src`) | 45,9 % instruções |
+
+## V3 full-stack (2026-12-12)
+
+| # | Rodada | Teste | Comando | Resultado |
+| --- | --- | --- | --- | --- |
+| 41 | 1 | Diagnóstico BUG-010 (fila "na fila") | integração + E2E dedicado | reproduzido → corrigido → regressão passa |
+| 42 | 1 | Backend /api/v1 (auth, CSRF, papéis, loopback, pairing, fluxo, reinício, atomicidade, retenção, fila: idempotência, modo real, ACK, retry, incerto/timeout, recuperação) | `vitest run tests/unit/backend-v1.test.ts` | 21/21 (BUG-011 encontrado e corrigido no caminho) |
+| 43 | 1 | Links de GPS | `vitest run tests/unit/gps.test.ts` | 5/5 |
+| 44 | 2 | E2E servidor (sem login/permissões, desktop+celular em tempo real, comprovante+PDF, GPS, QR de acesso, WhatsApp real com driver falso) | `playwright test servidor --project=desktop` | 1ª: 3 falhas do teste → ajustadas → 5/5 |
+| 45 | 2 | Backend real reiniciado com sessão existente | `npm run backend` | BUG-012 (não reconectava) → corrigido → "WhatsApp conectado", modo demonstração, nada enviado |
+| 46 | 2 | Exemplos curl da documentação | backend de teste porta 3397 | todos funcionaram |
+| 47 | 3 | Suíte E2E completa | `playwright test` | 1ª: 5 falhas no 3D (BUG-013, 401 no console) → corrigido → **62 ok / 0 falhas / 12 pulados por perfil** |
+| 48 | 3 | Unitários + integração | `vitest run` | 134/134 |
+| 49 | 3 | tsc, eslint, build multipágina | | sem erros (1 aviso de hook corrigido) |
+| 50 | 3 | Dependências | `npm audit` raiz / `server` | 0 / 16 transitivas (17 → 16; ver docs/V3-FULLSTACK.md §8) |
+| 51 | 3 | Cobertura | `vitest --coverage` (`src/logistics`, `server/src`) | 52,2 % instruções (app.ts 91 %, domain 86 %, queue 86 %) |
+| 52 | 3 | Capturas | `scripts/screenshots-v3.ts` (backend de teste) | 7 imagens em `docs/screenshots/v3/`; fonte do /motorista corrigida |
+
+Não executados: envio real de WhatsApp (aguarda número autorizado pelo usuário); teste em Android/iOS reais
+(só emulação Chromium); geolocalização via LAN (exige HTTPS).

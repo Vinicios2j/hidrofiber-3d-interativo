@@ -39,3 +39,10 @@
 | Integração | Vitest + HTTP real + driver falso | autenticação, origem, QR, SSE, sessão persistida, reconexão, fila, duplicidade, lista autorizada, modo real |
 | E2E | Playwright (preview 4174 + backend de teste 3399) | fluxo venda→entrega, reordenação, CPF inválido, divergência, terceiro, assinatura vazia, ocorrência, avanço, reset, PDF, ausência de chamadas externas, painel WhatsApp, regressão do 3D |
 | Manual | backend real | QR do WhatsApp Web gerado (sem leitura e sem envio) |
+
+## V3 full-stack (2026-12-12)
+
+Riscos priorizados: envio real indevido (dados fictícios, modo antigo, duplicidade, reenvio de incerto), acesso
+sem login a QR/pedidos/envios, vazamento de CPF/assinatura, perda de estado no reinício, divergência
+desktop↔celular. Cobertura: integração do backend real em processo (HTTP + SQLite temporário + driver falso),
+E2E com dois contextos (admin desktop + motorista celular), regressão completa do 3D e do modo local.

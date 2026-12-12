@@ -8,6 +8,7 @@ import { EventEmitter } from 'node:events';
 import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { DefiniteSendError } from './queue.ts';
 
 export interface AccountInfo {
   name: string;
@@ -21,11 +22,14 @@ export interface WaDriver extends EventEmitter {
   destroy(): Promise<void>;
   /** desconecta o aparelho e apaga a sessão */
   logout(): Promise<void>;
+  /** apaga a sessão salva sem precisar do navegador (usado quando a conexão já caiu) */
+  clearSession(): Promise<void>;
   /** id do chat do número, ou null se o número não tem WhatsApp */
   resolveChat(numberE164: string): Promise<string | null>;
   sendText(chatId: string, text: string): Promise<{ id: string }>;
 }
-// eventos emitidos: 'qr' (texto do QR), 'authenticated', 'ready' (AccountInfo), 'auth_failure' (msg), 'disconnected' (motivo)
+// eventos emitidos: 'qr' (texto do QR), 'authenticated', 'ready' (AccountInfo), 'auth_failure' (msg), 'disconnected' (motivo),
+// 'ack' (idDaMensagem, ack) — 1 servidor, 2 aparelho, 3 lido, 4 reproduzido, -1 erro
 
 export type DriverFactory = () => WaDriver;
 
@@ -97,6 +101,10 @@ class WhatsAppWebDriver extends EventEmitter implements WaDriver {
     });
     client.on('ready', () => this.emit('ready', { name: client.info?.pushname ?? '', number: client.info?.wid?.user ?? '' } satisfies AccountInfo));
     client.on('disconnected', (reason) => this.emit('disconnected', String(reason)));
+    client.on('message_ack', (msg, ack) => {
+      const id = (msg as { id?: { _serialized?: string } })?.id?._serialized;
+      if (id && typeof ack === 'number') this.emit('ack', id, ack);
+    });
     try {
       await client.initialize();
     } catch (e) {
@@ -116,21 +124,27 @@ class WhatsAppWebDriver extends EventEmitter implements WaDriver {
     if (c) await c.destroy().catch(() => undefined);
   }
 
+  async clearSession(): Promise<void> {
+    await this.destroy();
+    rmSync(join(this.authDir, 'session-hidrofiber-demo'), { recursive: true, force: true });
+  }
+
   async logout(): Promise<void> {
     const c = this.client;
-    if (!c) return;
+    if (!c) return this.clearSession();
     await c.logout().catch(() => undefined);
     await this.destroy();
   }
 
   async resolveChat(numberE164: string): Promise<string | null> {
-    if (!this.client) throw new Error('cliente WhatsApp não iniciado');
+    if (!this.client) throw new DefiniteSendError('cliente WhatsApp não iniciado');
     const id = await this.client.getNumberId(numberE164);
     return id?._serialized ?? null;
   }
 
   async sendText(chatId: string, text: string): Promise<{ id: string }> {
-    if (!this.client) throw new Error('cliente WhatsApp não iniciado');
+    if (!this.client) throw new DefiniteSendError('cliente WhatsApp não iniciado');
+    // erros daqui em diante são tratados como "incertos" pela fila (a mensagem pode ter saído)
     const m = await this.client.sendMessage(chatId, text);
     return { id: m.id._serialized };
   }
@@ -140,8 +154,15 @@ class WhatsAppWebDriver extends EventEmitter implements WaDriver {
 export class FakeDriver extends EventEmitter implements WaDriver {
   readonly kind = 'fake' as const;
   static sessions = new Set<string>();
+  static seq = 1;
   sent: { chatId: string; text: string }[] = [];
   failNext = 0;
+  /** próximo envio lança erro genérico (resultado incerto) */
+  uncertainNext = 0;
+  /** próximo envio nunca responde (testa o timeout) */
+  hangNext = 0;
+  /** emite ACK 2 (entregue) automaticamente depois do envio */
+  autoDeliver = true;
   initFailures = 0;
   unregistered = new Set<string>();
   qrCount = 0;
@@ -175,15 +196,28 @@ export class FakeDriver extends EventEmitter implements WaDriver {
   async logout(): Promise<void> {
     FakeDriver.sessions.delete(this.sessionKey);
   }
+  async clearSession(): Promise<void> {
+    FakeDriver.sessions.delete(this.sessionKey);
+  }
   async resolveChat(n: string): Promise<string | null> {
     return this.unregistered.has(n) ? null : `${n}@c.us`;
   }
   async sendText(chatId: string, text: string): Promise<{ id: string }> {
     if (this.failNext > 0) {
       this.failNext--;
-      throw new Error('falha de envio simulada');
+      throw new DefiniteSendError('falha de envio simulada (nada saiu)');
+    }
+    if (this.hangNext > 0) {
+      this.hangNext--;
+      return new Promise(() => undefined);
     }
     this.sent.push({ chatId, text });
-    return { id: `fake-${this.sent.length}` };
+    if (this.uncertainNext > 0) {
+      this.uncertainNext--;
+      throw new Error('conexão caiu depois de enviar (simulado)');
+    }
+    const id = `fake-${FakeDriver.seq++}`;
+    if (this.autoDeliver) setTimeout(() => this.emit('ack', id, 2), 30);
+    return { id };
   }
 }

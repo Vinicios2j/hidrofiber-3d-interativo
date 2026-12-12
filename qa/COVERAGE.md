@@ -41,3 +41,10 @@ Total 45,88 % instruções / 41,19 % ramos / 30,29 % funções / 46,72 % linhas.
 manager.ts 80 %, persist.ts 92 %, store.ts 84 %, validation.ts 80 %, pdf.ts 91 %, notifications.ts 100 %,
 receiptPdf.ts 75 %, driver.ts 30 % (driver real não roda nos testes), index.ts 0 %. Componentes React,
 `waClient.ts` e `receiptFiles.ts`: 0 % unitário, cobertos só por E2E (cobertura E2E não medida).
+
+## V3 (2026-12-12)
+
+`vitest run --coverage --coverage.include='src/logistics/**' --coverage.include='server/src/**'`:
+instruções 52,15 % · ramos 46,79 % · funções 37,8 % · linhas 54,3 %. Backend: app.ts 91,3 %, auth.ts 89,9 %,
+db.ts 100 %, domain.ts 86,1 %, queue.ts 86,2 %, secure.ts 89,2 %. Componentes React cobertos só por E2E
+(não instrumentado).

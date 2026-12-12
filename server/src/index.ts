@@ -6,7 +6,7 @@
  */
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createApp } from './app.ts';
+import { createApp, lanAddresses } from './app.ts';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const driver = process.env.HF_WA_DRIVER === 'fake' ? 'fake' : 'real';
@@ -19,15 +19,20 @@ const app = createApp({
   driver,
   token: process.env.HF_ADMIN_TOKEN,
   allowedOrigins: process.env.HF_ALLOWED_ORIGINS ? process.env.HF_ALLOWED_ORIGINS.split(',') : undefined,
+  frontendPorts: process.env.HF_FRONTEND_PORTS ? process.env.HF_FRONTEND_PORTS.split(',').map(Number) : undefined,
+  demoPasswords: process.env.HF_DEMO_PASSWORD ? Object.fromEntries(['admin', 'expedicao', 'carlos', 'diego'].map((u) => [u, process.env.HF_DEMO_PASSWORD!])) : undefined,
+  retentionDays: process.env.HF_RETENTION_DAYS ? Number(process.env.HF_RETENTION_DAYS) : undefined,
   queue: driver === 'fake' ? { minIntervalMs: 50, jitterMs: 0, retryBaseMs: 50 } : undefined,
   manager: driver === 'fake' ? { baseDelayMs: 100 } : undefined,
-  log: (m) => console.log(`[whatsapp] ${new Date().toLocaleTimeString('pt-BR')} ${m}`),
+  log: (m) => console.log(`[backend] ${new Date().toLocaleTimeString('pt-BR')} ${m}`),
 });
 
 const p = await app.start(port);
-console.log(`[whatsapp] backend em http://127.0.0.1:${p} (driver: ${driver === 'fake' ? 'FALSO — só para testes' : 'whatsapp-web.js'})`);
-console.log(`[whatsapp] token de administrador em ${join(dataDir, 'admin-token')} (cole no painel "Integração WhatsApp")`);
-console.log('[whatsapp] modo padrão: DEMONSTRAÇÃO (nenhuma mensagem real é enviada até você ativar o modo real).');
+console.log(`[backend] API em http://127.0.0.1:${p}/api/v1 (somente loopback; o navegador e o celular usam o proxy do Vite)`);
+console.log(`[backend] driver WhatsApp: ${driver === 'fake' ? 'FALSO — só para testes' : 'whatsapp-web.js'}; modo padrão: DEMONSTRAÇÃO`);
+console.log(`[backend] login: no próprio computador use "Entrar neste computador"; senhas temporárias em ${join(dataDir, 'credenciais-demo.txt')}`);
+const lan = lanAddresses();
+if (lan.length) console.log(`[backend] celular na mesma rede Wi-Fi (com "npm run lan"): ${lan.map((ip) => `http://${ip}:5173/motorista/`).join('  ')}`);
 
 const stop = async () => {
   await app.close();

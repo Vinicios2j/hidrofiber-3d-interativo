@@ -86,7 +86,7 @@ export function checkReceipt(input: ReceiptInput, order: Order, cpfOnFile: strin
 }
 
 export type LogisticsAction =
-  | { type: 'order/create'; input: OrderInput; id: string; at: string }
+  | { type: 'order/create'; input: OrderInput; id: string; at: string; externalTest?: boolean; externalConsent?: boolean }
   | { type: 'order/confirm'; orderId: string; seller: string; at: string }
   | { type: 'route/create'; id: string; date: string; driver: string; vehicle: string; orderIds: string[]; at: string }
   | { type: 'route/move'; from: number; to: number }
@@ -96,7 +96,7 @@ export type LogisticsAction =
   | { type: 'route/start'; at: string }
   | { type: 'route/next'; at: string }
   | { type: 'route/archive'; at: string }
-  | { type: 'stop/navigate'; orderId: string; at: string; simulated: boolean }
+  | { type: 'stop/navigate'; orderId: string; at: string; simulated: boolean; provider?: string }
   | { type: 'stop/arrive'; orderId: string; at: string; location: StopState['location'] }
   | { type: 'stop/delay'; orderId: string; at: string }
   | { type: 'stop/contact'; orderId: string; at: string; channel: 'ligação' | 'WhatsApp'; simulated: boolean }
@@ -199,7 +199,7 @@ export function logisticsReducer(s: LogisticsState, a: LogisticsAction): Logisti
     case 'stop/navigate': {
       const r = s.route;
       if (!r || r.status !== 'em_andamento') return s;
-      return withEvent({ ...s, route: setStop(r, a.orderId, { navigatedAt: a.at }) }, a.at, `${a.simulated ? 'Navegação simulada' : 'Waze aberto'} para ${code(s, a.orderId)}.`, a.orderId);
+      return withEvent({ ...s, route: setStop(r, a.orderId, { navigatedAt: a.at }) }, a.at, `${a.simulated ? 'Navegação simulada' : `Navegação aberta (${a.provider ?? 'waze'})`} para ${code(s, a.orderId)}.`, a.orderId);
     }
     case 'stop/arrive': {
       const r = s.route;

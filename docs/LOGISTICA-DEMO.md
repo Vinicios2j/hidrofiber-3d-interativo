@@ -5,6 +5,11 @@ independente CAVAX com dados fictícios. Sem merge, push, deploy ou integração
 A branch parte de `agua-realismo-v2` (o simulador V2 é preservado; nada dele foi alterado além do
 ponto de montagem da seção em `src/App.tsx`).
 
+> **Atualização V3 (2026-12-12):** o servidor local (SQLite) passou a ser a fonte da verdade, o token manual foi
+> substituído por login com cookie + CSRF e papéis, a fila do WhatsApp ganhou ACK/incerto/retry e o motorista tem a
+> página `/motorista`. Onde este documento falar em token, `localStorage` como única base ou "só Waze", vale o
+> **[docs/V3-FULLSTACK.md](V3-FULLSTACK.md)**. Sem login, o modo demonstração local descrito aqui continua igual.
+
 ## 1. O que dá para fazer
 
 | Aba | Funciona assim |

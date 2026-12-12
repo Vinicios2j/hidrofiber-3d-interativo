@@ -33,8 +33,8 @@ export default defineConfig({
     },
     {
       command:
-        'rm -rf server/.data-test/e2e && HF_WA_DRIVER=fake HF_ADMIN_TOKEN=token-e2e-local HF_WA_PORT=3399 HF_WA_DATA_DIR=server/.data-test/e2e HF_ALLOWED_ORIGINS=http://127.0.0.1:4174 npx tsx server/src/index.ts',
-      url: 'http://127.0.0.1:3399/api/health',
+        'rm -rf server/.data-test/e2e && HF_WA_DRIVER=fake HF_ADMIN_TOKEN=token-e2e-local HF_DEMO_PASSWORD=senha-e2e HF_WA_PORT=3399 HF_WA_DATA_DIR=server/.data-test/e2e HF_FRONTEND_PORTS=4174 npx tsx server/src/index.ts',
+      url: 'http://127.0.0.1:3399/api/v1/health',
       reuseExistingServer: false,
       timeout: 60_000,
     },

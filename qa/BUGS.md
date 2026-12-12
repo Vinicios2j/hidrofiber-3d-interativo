@@ -157,6 +157,39 @@
   (feed só com "Na fila") e passa depois.
 - **Status:** corrigido.
 
+## BUG-011 — "Desconectar e apagar sessão" não apagava a sessão em estado de falha
+
+- **Gravidade:** média · **Data:** 2026-12-12 · **Status:** corrigido
+- **Arquivos:** `server/src/manager.ts` (disconnect), `server/src/driver.ts` (clearSession)
+- **Reprodução:** conexão em "falha" (sem driver ativo) → desconectar com logout → `server/.wwebjs_auth/session-…`
+  continuava no disco e a próxima conexão reaproveitava a sessão.
+- **Causa raiz:** o logout só era repassado ao driver ativo; sem driver, nada apagava a pasta.
+- **Correção:** `disconnect(logout)` sem driver cria o driver só para `clearSession()` (remove apenas
+  `session-hidrofiber-demo`).
+- **Teste de regressão:** integração "persistência, reconexão e logout" (`tests/unit/backend-v1.test.ts`).
+
+## BUG-012 — Após migrar para SQLite a sessão do WhatsApp não reconectava sozinha
+
+- **Gravidade:** média · **Data:** 2026-12-12 · **Status:** corrigido
+- **Arquivo:** `server/src/app.ts` (start)
+- **Reprodução:** sessão conectada no backend antigo (JSON) → iniciar o backend V3 → ficava "Desconectado" e
+  exigiria novo QR.
+- **Causa raiz:** a preferência `autoConnect` mora no banco novo, que começa vazio (o JSON antigo não é importado por
+  conter dados pessoais).
+- **Correção:** no primeiro início (sem preferência gravada), se a pasta de sessão existir, reconecta. Só conecta; o
+  modo continua demonstração.
+- **Reteste:** backend real reiniciado às 09:10 → "WhatsApp conectado" às 09:11, modo DEMONSTRAÇÃO, nenhum envio.
+
+## BUG-013 — Página 3D com erro no console ("401 Unauthorized") para visitante sem login
+
+- **Gravidade:** média (regressão do V3 no simulador) · **Data:** 2026-12-12 · **Status:** corrigido
+- **Arquivos:** `server/src/app.ts` (`GET /api/v1/auth/session`), `src/logistics/api.ts` (`session()`)
+- **Reprodução:** abrir o site sem login com o backend ligado → console: "Failed to load resource … 401".
+- **Evidência:** suíte E2E completa — 5 testes do 3D (`app.spec.ts`, `v2-water.spec.ts`) reprovados com esse erro.
+- **Causa raiz:** a checagem de sessão respondia 401 ao visitante anônimo; o navegador registra todo 4xx como erro.
+- **Correção:** a checagem responde 200 com `user: null`; todas as rotas protegidas continuam com 401.
+- **Teste de regressão:** integração (`backend-v1.test.ts`: sessão anônima 200 + `/state` 401) e os E2E do 3D.
+
 ## Falhas de teste que não eram bugs da aplicação
 
 - Tolerância `toBeCloseTo(…, 9)` em coordenadas float32 da água (diferença 2×10⁻⁸ m): tolerância ajustada para 1 µm,
@@ -171,3 +204,6 @@
   fraude" (o texto correto diz "Divergência não significa fraude") eram erros do teste. O teste de carga sob
   demanda revelou que a seção era baixada antes do 3D no desktop — comportamento da aplicação corrigido (a seção
   espera o modelo 3D ficar pronto, uma rolagem ou 8 s).
+- V3: o E2E servidor esperava "Saiu para entrega" (o texto é "Pedido saiu para entrega"), clicava em "Chegamos" sem
+  confirmar veículo parado (regra intencional) e procurava o comprovante na aba errada após recarregar. Ajustes só no
+  teste.

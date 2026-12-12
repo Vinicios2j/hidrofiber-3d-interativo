@@ -1170,3 +1170,89 @@
     transition: none;
   }
 }
+
+/* V3: sessão, erros, login, GPS, acesso pelo celular, estados de entrega */
+.lg-nstatus--aceito {
+  background: #e6f4ee;
+  color: #0f5c44;
+}
+.lg-nstatus--entregue,
+.lg-nstatus--lido {
+  background: #0f5c44;
+  color: #fff;
+}
+.lg-nstatus--incerto {
+  background: #fff4ea;
+  color: #9a3412;
+  outline: 1px dashed #9a3412;
+}
+.lg-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--lg-line);
+  background: var(--lg-soft);
+  color: var(--lg-ink);
+  font-size: 0.92rem;
+}
+.lg-session--servidor {
+  background: #e6f4ee;
+  border-color: #b5dccb;
+}
+.lg-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fde8e7;
+  color: #9b1c14;
+  border: 1px solid #f5c2bf;
+}
+.lg-login {
+  max-width: 560px;
+  margin: 0 0 14px;
+  display: grid;
+  gap: 10px;
+}
+.lg-seg--wrap {
+  flex-wrap: wrap;
+}
+.lg-seg-opt.is-off {
+  opacity: 0.55;
+}
+.lg-guide {
+  margin-top: 12px;
+  border-top: 1px solid var(--lg-line);
+  padding-top: 10px;
+}
+.lg-guide summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.lg-guide li.is-on {
+  color: var(--lg-green);
+  font-weight: 600;
+}
+.lg-access {
+  margin-bottom: 14px;
+}
+.lg-access .lg-qr img {
+  background: #fff;
+  border-radius: 8px;
+}
+.lg-stack {
+  display: inline-grid;
+  gap: 6px;
+}
+.lg-select-all {
+  user-select: all;
+  -webkit-user-select: all;
+}

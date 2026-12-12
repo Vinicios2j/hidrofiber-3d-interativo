@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { api, REAL_MODE_CONFIRMATION, type WaSettings, type WaState } from '../api.ts';
 import { useLogistics } from '../LogisticsContext.tsx';
 import { NOTIFICATION_LABELS, NOTIFICATION_TYPES, TEMPLATE_VARS, type NotificationType } from '../notifications.ts';
 import { formatPhone, normalizePhoneE164 } from '../validation.ts';
-import { REAL_MODE_CONFIRMATION, wa, type ConnState, type WaSettings } from '../waClient.ts';
 import { Empty, Field, fmtDT, Modal } from './common.tsx';
+import { LoginCard } from './LoginCard.tsx';
 
-const CONN_LABEL: Record<ConnState, string> = {
+const CONN_LABEL: Record<WaState, string> = {
   desconectado: 'Desconectado',
   iniciando: 'Iniciando…',
   aguardando_qr: 'Aguardando leitura do QR Code',
@@ -14,73 +15,57 @@ const CONN_LABEL: Record<ConnState, string> = {
   reconectando: 'Reconectando…',
   falha: 'Falha na conexão',
 };
-const MSG_LABEL: Record<string, string> = { na_fila: 'Na fila', enviando: 'Enviando', enviado: 'Enviada', simulado: 'Simulada', falhou: 'Falhou', bloqueado: 'Bloqueada' };
+export const MSG_LABEL: Record<string, string> = {
+  na_fila: 'Na fila',
+  enviando: 'Enviando',
+  aceito: 'Aceita pelo WhatsApp',
+  entregue: 'Entregue no aparelho',
+  lido: 'Lida',
+  simulado: 'Simulada',
+  falhou: 'Falhou',
+  bloqueado: 'Bloqueada',
+  incerto: 'Envio incerto',
+  enviado: 'Enviada',
+};
 
 export function WhatsAppTab() {
-  const { wa: w, linkWa, unlinkWa, refreshWa, checkBackend } = useLogistics();
-  const [token, setToken] = useState('');
+  const { wa: w, waAct, reloadWa, auth } = useLogistics();
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
 
-  if (w.backend !== 'online' && !w.linked) {
+  if (auth.phase !== 'autenticado') {
     return (
       <div className="lg-grid">
-        <section className="lg-card" data-testid="wa-offline">
-          <h3>Integração WhatsApp</h3>
-          <p className="lg-pill lg-pill--off">{w.backend === 'verificando' ? 'Verificando backend…' : 'Backend local desligado'}</p>
+        <section className="lg-card" data-testid="wa-locked">
+          <h3>Integração WhatsApp — área do administrador</h3>
           <p>
-            O envio real usa um backend Node.js separado (whatsapp-web.js), que roda só na sua máquina. Sem ele, as notificações ficam registradas como <strong>simuladas</strong> e nada é enviado.
+            A conexão com o WhatsApp, o QR Code e os envios ficam no servidor local e exigem login de <strong>administrador</strong>. Sem login, esta demonstração só registra notificações <strong>simuladas</strong>.
           </p>
-          <p className="lg-muted">Para ligar: no terminal do projeto, rode o comando abaixo e cole aqui o token que ele indica.</p>
-          <pre className="lg-code">npm run whatsapp</pre>
-          <button type="button" className="lg-btn lg-btn--primary" onClick={() => void checkBackend()}>
-            Verificar de novo
-          </button>
+          {!auth.backendOnline && (
+            <div data-testid="wa-offline">
+              <p className="lg-pill lg-pill--off">Servidor local desligado</p>
+              <p className="lg-muted">Para ligar, rode no terminal do projeto:</p>
+              <pre className="lg-code">npm run backend</pre>
+            </div>
+          )}
         </section>
-        <WaRisks />
+        {auth.backendOnline ? <LoginCard /> : <WaRisks />}
       </div>
     );
   }
-
-  if (!w.linked) {
+  if (auth.session?.user.role !== 'admin') {
     return (
-      <div className="lg-grid">
-        <form
-          className="lg-card"
-          data-testid="wa-login"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBusy(true);
-            await linkWa(token);
-            setBusy(false);
-            setToken('');
-          }}
-        >
-          <h3>Integração WhatsApp — acesso administrativo</h3>
-          <p className="lg-pill lg-pill--on">Backend local online</p>
-          <Field id="wa-token" label="Token de administrador" error={w.error ?? undefined} hint="Fica só na memória desta aba; some ao recarregar.">
-            <input id="wa-token" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
-          </Field>
-          <button type="submit" className="lg-btn lg-btn--primary" disabled={!token.trim() || busy}>
-            Entrar no painel
-          </button>
-        </form>
-        <WaRisks />
-      </div>
+      <section className="lg-card" data-testid="wa-forbidden">
+        <h3>Integração WhatsApp</h3>
+        <p>Somente o administrador acessa a conexão, o QR Code e os envios.</p>
+      </section>
     );
   }
 
   const s = w.status;
   const run = async (fn: () => Promise<unknown>) => {
-    setErr('');
     setBusy(true);
-    try {
-      await fn();
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
+    await waAct(fn);
+    setBusy(false);
   };
 
   return (
@@ -126,36 +111,33 @@ export function WhatsAppTab() {
               {s.lastError}
             </p>
           )}
-          {err && (
-            <p className="lg-error" role="alert">
-              {err}
+          {w.error && (
+            <p className="lg-error" role="alert" data-testid="wa-error">
+              {w.error}
             </p>
           )}
           <div className="lg-actions lg-actions--start">
             {(!s || s.state === 'desconectado' || s.state === 'falha') && (
-              <button type="button" className="lg-btn lg-btn--primary" disabled={busy} onClick={() => void run(wa.connect)}>
+              <button type="button" className="lg-btn lg-btn--primary" disabled={busy} onClick={() => void run(api.wa.connect)}>
                 Conectar WhatsApp
               </button>
             )}
             {s && s.state !== 'desconectado' && (
-              <button type="button" className="lg-btn lg-btn--outline" disabled={busy} onClick={() => void run(() => wa.disconnect(false))}>
+              <button type="button" className="lg-btn lg-btn--outline" disabled={busy} onClick={() => void run(() => api.wa.disconnect(false))}>
                 Desconectar (manter sessão)
               </button>
             )}
-            {s && (s.state === 'conectado' || s.state === 'desconectado') && s.account && (
-              <button type="button" className="lg-btn lg-btn--warn" disabled={busy} onClick={() => void run(() => wa.disconnect(true))}>
+            {s && s.state !== 'iniciando' && (
+              <button type="button" className="lg-btn lg-btn--warn" disabled={busy} onClick={() => void run(() => api.wa.disconnect(true))}>
                 Desconectar e apagar sessão
               </button>
             )}
-            <button type="button" className="lg-btn lg-btn--ghost" onClick={() => void refreshWa()}>
+            <button type="button" className="lg-btn lg-btn--ghost" onClick={() => void reloadWa()}>
               Atualizar
-            </button>
-            <button type="button" className="lg-btn lg-btn--ghost" onClick={unlinkWa}>
-              Sair do painel
             </button>
           </div>
         </section>
-        <ModeCard settings={w.settings} mode={s?.mode ?? 'demo'} />
+        <ModeCard settings={w.settings} mode={s?.mode ?? 'demo'} connected={s?.state === 'conectado'} />
       </div>
       {w.settings && <SettingsCard settings={w.settings} />}
       <HistoryCard />
@@ -163,7 +145,9 @@ export function WhatsAppTab() {
   );
 }
 
-function ModeCard({ settings, mode }: { settings: WaSettings | null; mode: 'demo' | 'real' }) {
+function ModeCard({ settings, mode, connected }: { settings: WaSettings | null; mode: 'demo' | 'real'; connected: boolean }) {
+  const { waAct } = useLogistics();
+  const [consent, setConsent] = useState(false);
   const [open, setOpen] = useState(false);
   const [phrase, setPhrase] = useState('');
   const [risk, setRisk] = useState(false);
@@ -185,6 +169,9 @@ function ModeCard({ settings, mode }: { settings: WaSettings | null; mode: 'demo
       <Field id="wa-allow" label="Números autorizados para testes reais (um por linha)" error={invalid.length ? `Inválido(s): ${invalid.join(', ')}` : undefined} hint="Só estes números recebem mensagens no modo real. Use números de pessoas que concordaram.">
         <textarea id="wa-allow" rows={3} value={list} onChange={(e) => setList(e.target.value)} />
       </Field>
+      <label className="lg-check">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> Cada número novo pertence a alguém que autorizou receber mensagens de teste
+      </label>
       <div className="lg-actions lg-actions--start">
         <button
           type="button"
@@ -192,11 +179,8 @@ function ModeCard({ settings, mode }: { settings: WaSettings | null; mode: 'demo
           disabled={!!invalid.length}
           onClick={async () => {
             setErr('');
-            try {
-              await wa.saveSettings({ allowlist: nums });
-            } catch (e) {
-              setErr((e as Error).message);
-            }
+            const r = await waAct(() => api.wa.saveSettings({ allowlist: nums, consent }));
+            if (r) setConsent(false);
           }}
         >
           Salvar lista
@@ -206,7 +190,7 @@ function ModeCard({ settings, mode }: { settings: WaSettings | null; mode: 'demo
             Ativar modo real…
           </button>
         ) : (
-          <button type="button" className="lg-btn lg-btn--primary" onClick={() => void wa.setMode('demo')} data-testid="wa-demo">
+          <button type="button" className="lg-btn lg-btn--primary" onClick={() => void waAct(() => api.wa.setMode('demo'))} data-testid="wa-demo">
             Voltar ao modo demonstração
           </button>
         )}
@@ -216,12 +200,8 @@ function ModeCard({ settings, mode }: { settings: WaSettings | null; mode: 'demo
         onSubmit={async (e) => {
           e.preventDefault();
           setTestMsg('');
-          try {
-            const r = await wa.test(testTo);
-            setTestMsg(r.duplicate ? 'Teste igual enviado há menos de 1 minuto — ignorado.' : `Mensagem de teste: ${MSG_LABEL[r.message.status] ?? r.message.status}.`);
-          } catch (er) {
-            setTestMsg((er as Error).message);
-          }
+          const r = await waAct(() => api.wa.test(testTo));
+          if (r) setTestMsg(r.duplicate ? 'Teste igual enviado há menos de 1 minuto — ignorado.' : `Mensagem de teste criada (${r.message.mode === 'real' ? 'modo real' : 'simulada'}). Acompanhe o status no histórico.`);
         }}
       >
         <Field id="wa-test" label="Enviar mensagem de teste para">
@@ -241,6 +221,17 @@ function ModeCard({ settings, mode }: { settings: WaSettings | null; mode: 'demo
           {err}
         </p>
       )}
+      <details className="lg-guide" data-testid="wa-guide">
+        <summary>Teste guiado do envio real</summary>
+        <ol>
+          <li className={connected ? 'is-on' : ''}>Conecte uma conta de teste pelo QR Code {connected ? '✓' : ''}</li>
+          <li className={settings?.allowlist.length ? 'is-on' : ''}>Cadastre o seu número (com consentimento) na lista acima {settings?.allowlist.length ? '✓' : ''}</li>
+          <li className={mode === 'real' ? 'is-on' : ''}>Ative o modo real (confirmação explícita) {mode === 'real' ? '✓' : ''}</li>
+          <li>Envie a mensagem de teste para o seu número e acompanhe no histórico: aceita → entregue → lida</li>
+          <li>Para notificações de pedido, cadastre em Vendas um “pedido de teste real” com esse telefone; pedidos fictícios nunca recebem mensagem real</li>
+          <li>Terminou? Volte ao modo demonstração</li>
+        </ol>
+      </details>
       <Modal open={open} onClose={() => setOpen(false)} title="Ativar envios reais" testId="wa-real-dialog">
         <p className="lg-warn" role="note">
           No modo real, mensagens de verdade saem da conta conectada para os números autorizados. A whatsapp-web.js não é uma API oficial: o WhatsApp pode restringir ou banir a conta. Use um número de teste.
@@ -266,13 +257,11 @@ function ModeCard({ settings, mode }: { settings: WaSettings | null; mode: 'demo
             disabled={!risk || phrase !== REAL_MODE_CONFIRMATION}
             onClick={async () => {
               setErr('');
-              try {
-                await wa.setMode('real', phrase, risk);
+              const r = await waAct(() => api.wa.setMode('real', phrase, risk));
+              if (r) {
                 setOpen(false);
                 setPhrase('');
                 setRisk(false);
-              } catch (e) {
-                setErr((e as Error).message);
               }
             }}
           >
@@ -285,6 +274,7 @@ function ModeCard({ settings, mode }: { settings: WaSettings | null; mode: 'demo
 }
 
 function SettingsCard({ settings }: { settings: WaSettings }) {
+  const { waAct } = useLogistics();
   const [draft, setDraft] = useState(settings);
   const [saved, setSaved] = useState('');
   useEffect(() => setDraft(settings), [settings]);
@@ -311,8 +301,7 @@ function SettingsCard({ settings }: { settings: WaSettings }) {
           type="button"
           className="lg-btn lg-btn--primary"
           onClick={async () => {
-            await wa.saveSettings({ enabled: draft.enabled, templates: draft.templates });
-            setSaved('Configurações salvas no backend.');
+            if (await waAct(() => api.wa.saveSettings({ enabled: draft.enabled, templates: draft.templates }))) setSaved('Configurações salvas no servidor.');
           }}
         >
           Salvar notificações
@@ -328,7 +317,7 @@ function SettingsCard({ settings }: { settings: WaSettings }) {
 }
 
 function HistoryCard() {
-  const { wa: w } = useLogistics();
+  const { wa: w, waAct } = useLogistics();
   return (
     <section className="lg-card" aria-labelledby="wa-hist-title">
       <h3 id="wa-hist-title">Histórico de envios</h3>
@@ -361,14 +350,31 @@ function HistoryCard() {
                     <span className={`lg-nstatus lg-nstatus--${m.status}`}>{MSG_LABEL[m.status] ?? m.status}</span>
                     <span className="lg-muted lg-block">
                       {m.mode === 'real' ? 'real' : 'demo'} · {m.attempts} tentativa(s)
+                      {m.readAt ? ` · lida ${fmtDT(m.readAt)}` : m.deliveredAt ? ` · entregue ${fmtDT(m.deliveredAt)}` : ''}
                     </span>
                     {m.error && <span className="lg-error lg-block">{m.error}</span>}
                   </td>
                   <td>
                     {(m.status === 'falhou' || m.status === 'bloqueado') && (
-                      <button type="button" className="lg-btn lg-btn--outline lg-btn--sm" onClick={() => void wa.resend(m.id)}>
+                      <button type="button" className="lg-btn lg-btn--outline lg-btn--sm" onClick={() => void waAct(() => api.wa.resend(m.id))}>
                         Reenviar
                       </button>
+                    )}
+                    {m.status === 'incerto' && (
+                      <span className="lg-stack">
+                        <button type="button" className="lg-btn lg-btn--outline lg-btn--sm" onClick={() => void waAct(() => api.wa.confirmDelivered(m.id))}>
+                          Chegou (conferi)
+                        </button>
+                        <button
+                          type="button"
+                          className="lg-btn lg-btn--warn lg-btn--sm"
+                          onClick={() => {
+                            if (window.confirm('Conferiu no celular que a mensagem NÃO chegou? Reenviar pode duplicar se ela tiver saído.')) void waAct(() => api.wa.resend(m.id, true));
+                          }}
+                        >
+                          Não chegou — reenviar
+                        </button>
+                      </span>
                     )}
                   </td>
                 </tr>
@@ -389,7 +395,8 @@ function WaRisks() {
         <li>O modo demonstração é o padrão: nenhuma mensagem sai até você ativar o modo real com confirmação.</li>
         <li>Só números da lista autorizada recebem mensagens reais; os clientes fictícios ficam bloqueados.</li>
         <li>whatsapp-web.js automatiza o WhatsApp Web; não é API oficial. Há risco de restrição da conta. A arquitetura permite trocar pelo WhatsApp Business Platform (Cloud API) depois.</li>
-        <li>Arquivos de sessão e o token ficam só no backend local, fora do site.</li>
+        <li>Arquivos de sessão, senhas e chaves ficam só no servidor local, fora do site.</li>
+        <li>“Aceita” = o WhatsApp recebeu; “Entregue” = chegou no aparelho; “Lida” = confirmação de leitura (pode estar desativada pelo destinatário). “Envio incerto” nunca é repetido sozinho.</li>
       </ul>
     </aside>
   );

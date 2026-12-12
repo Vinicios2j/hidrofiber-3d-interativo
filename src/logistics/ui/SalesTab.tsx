@@ -9,7 +9,10 @@ import { Empty, Field, fmtDT, Modal, StatusBadge } from './common.tsx';
 const EMPTY: OrderInput = { product: '', quantity: 1, seller: '', customerName: '', phone: '', cpf: '', cep: '', street: '', number: '', complement: '', district: '', city: '', uf: 'SP' };
 
 export function SalesTab() {
-  const { state, dispatch, notify } = useLogistics();
+  const { state, dispatch, notify, mode, auth } = useLogistics();
+  const isAdmin = mode === 'servidor' && auth.session?.user.role === 'admin';
+  const [ext, setExt] = useState(false);
+  const [extConsent, setExtConsent] = useState(false);
   const [form, setForm] = useState<OrderInput>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<OrderField, string>>>({});
   const [review, setReview] = useState(false);
@@ -46,11 +49,14 @@ export function SalesTab() {
     setReview(true);
   };
 
-  const register = () => {
+  const register = async () => {
     const id = uid();
-    dispatch({ type: 'order/create', input: form, id, at: nowIso() });
+    const ok = await dispatch({ type: 'order/create', input: form, id, at: nowIso(), externalTest: isAdmin && ext, externalConsent: isAdmin && ext && extConsent });
+    if (!ok) return;
     setReview(false);
     setForm(EMPTY);
+    setExt(false);
+    setExtConsent(false);
     setCreated(id);
   };
 
@@ -188,11 +194,24 @@ export function SalesTab() {
           <dd data-testid="review-address">{formatAddress(form)}</dd>
         </dl>
         <p className="lg-muted">Confira o endereço com o cliente. O pedido fica aguardando a confirmação do vendedor.</p>
+        {isAdmin && (
+          <div className="lg-review lg-review--warn" data-testid="external-test">
+            <label className="lg-check">
+              <input type="checkbox" checked={ext} onChange={(e) => setExt(e.target.checked)} /> <strong>Pedido de teste real</strong> (libera WhatsApp real para números autorizados, ligação e navegação no celular)
+            </label>
+            {ext && (
+              <label className="lg-check">
+                <input type="checkbox" checked={extConsent} onChange={(e) => setExtConsent(e.target.checked)} /> O titular deste telefone e endereço autorizou o uso para teste
+              </label>
+            )}
+            <p className="lg-muted">Sem esta marcação o pedido é tratado como fictício: nada real é enviado, discado ou aberto.</p>
+          </div>
+        )}
         <div className="lg-actions">
           <button type="button" className="lg-btn lg-btn--ghost" onClick={() => setReview(false)}>
             Corrigir
           </button>
-          <button type="button" className="lg-btn lg-btn--primary" onClick={register}>
+          <button type="button" className="lg-btn lg-btn--primary" disabled={ext && !extConsent} onClick={() => void register()}>
             Registrar pedido
           </button>
         </div>

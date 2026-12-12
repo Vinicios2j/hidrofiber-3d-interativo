@@ -117,3 +117,24 @@ As capturas mobile de página inteira mostram o cabeçalho fixo no meio da image
 
 **Status: APROVADO COM RESSALVAS** — funcional e sem falhas pendentes; ressalvas: geometria interna e
 acomodação hipotéticas, sem teste em aparelho móvel físico nem em Safari.
+
+---
+
+# Relatório final — V3 full-stack, WhatsApp e motorista mobile (2026-12-12)
+
+**Resultado: APROVADO COM RESSALVAS**
+
+| Item | Valor |
+| --- | --- |
+| Testes automatizados executados | 134 unitários/integração + 74 E2E (62 aprovados, 12 pulados por perfil) |
+| Reprovados na validação final | 0 |
+| Bugs encontrados / corrigidos / pendentes | 4 (BUG-010, 011, 012, 013) / 4 / 0 |
+| Cobertura medida | 52,2 % instruções (unit + integração; E2E não instrumentado) |
+| Vulnerabilidades | frontend 0; backend 16 transitivas documentadas, 1 corrigida |
+
+Ressalvas (não aprovadas por falta de evidência):
+- **Envio real pelo WhatsApp não verificado**: depende do usuário autorizar um número de teste (roteiro em
+  `docs/V3-FULLSTACK.md` §4). Toda a lógica de modo real foi testada com o driver falso.
+- **GPS e /motorista em aparelho real não testados**: só emulação Chromium 390×844.
+- Geolocalização pelo IP da rede local exige HTTPS (não configurado); a tela avisa e registra só o horário.
+- Apple Maps sem fallback web documentado; HERE desligado por falta de coordenadas verificadas.

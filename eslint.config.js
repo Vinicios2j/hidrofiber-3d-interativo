@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', '.tools', 'playwright-report', 'test-results', 'scripts/*.py'] },
+  { ignores: ['dist', 'node_modules', '.tools', 'playwright-report', 'test-results', 'scripts/*.py', 'server/node_modules', 'server/.wwebjs_auth', 'server/.wwebjs_cache', 'server/.data', 'server/.data-test', 'coverage'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

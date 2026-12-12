@@ -1,0 +1,367 @@
+openapi: 3.1.0
+info:
+  title: Hidro Fiber Gestão & Logística — API local
+  version: 0.3.0
+  description: |
+    Backend local (Node + SQLite), só em 127.0.0.1:3333. O navegador e o celular usam o proxy do Vite (mesma origem).
+    Autenticação: cookie hf_sid (HttpOnly, SameSite=Strict) + cabeçalho x-csrf-token em métodos que alteram estado.
+    Para scripts no próprio computador: Authorization Bearer <server/.data/admin-token> (papel admin).
+    Origem e Host validados (loopback + IPs privados da LAN). Exemplos curl em docs/API.md.
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    cookie: {type: apiKey, in: cookie, name: hf_sid}
+    csrf: {type: apiKey, in: header, name: x-csrf-token}
+    bearer: {type: http, scheme: bearer}
+  responses:
+    Error: {description: "Erro {error, fields?}", content: {application/json: {schema: {type: object, properties: {error: {type: string}, fields: {type: object}}}}}}
+paths:
+  /health:
+    get:
+      summary: "Saúde do serviço"
+      x-roles: "public"
+      security: []
+      responses:
+        '200': {description: OK}
+        '400': {$ref: '#/components/responses/Error'}
+  /auth/session:
+    get:
+      summary: "Sessão atual (401 se anônimo; informa localAvailable)"
+      x-roles: "public"
+      security: []
+      responses:
+        '200': {description: OK}
+        '400': {$ref: '#/components/responses/Error'}
+  /auth/login:
+    post:
+      summary: "Login com usuário e senha → cookie hf_sid (HttpOnly, SameSite=Strict) + csrf no corpo"
+      x-roles: "public"
+      security: []
+      responses:
+        '200': {description: OK}
+        '400': {$ref: '#/components/responses/Error'}
+  /auth/local:
+    post:
+      summary: "Login de administrador sem senha — só do próprio computador (loopback)"
+      x-roles: "public"
+      security: []
+      responses:
+        '200': {description: OK}
+        '400': {$ref: '#/components/responses/Error'}
+  /auth/pair:
+    post:
+      summary: "Troca código de acesso de uso único (QR) por sessão de motorista"
+      x-roles: "public"
+      security: []
+      responses:
+        '200': {description: OK}
+        '400': {$ref: '#/components/responses/Error'}
+  /auth/logout:
+    post:
+      summary: "Encerra a sessão"
+      x-roles: "any"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /events:
+    get:
+      summary: "SSE: hello, changed (todos), wa-status/wa-message/wa-settings (admin)"
+      x-roles: "any"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /state:
+    get:
+      summary: "Snapshot filtrado por papel (motorista vê só as próprias rotas)"
+      x-roles: "any"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /me/preferences:
+    get:
+      summary: "Preferências (GPS)"
+      x-roles: "any"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+    put:
+      summary: "Salva preferência de GPS {gpsProvider: waze|google|apple|here|copiar}"
+      x-roles: "any"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /orders:
+    post:
+      summary: "Cria pedido (validação no servidor; id UUID do cliente torna idempotente; externalTest+externalConsent só admin)"
+      x-roles: "admin,expedicao"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /orders/{id}/confirm:
+    post:
+      summary: "Confirma venda {seller, addressReviewed:true, saleConfirmed:true}"
+      x-roles: "admin,expedicao"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes:
+    post:
+      summary: "Cria rota confirmada {date, driverId, vehicleId, orderIds[], windows{}, reviewed:true}"
+      x-roles: "admin,expedicao"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes/{id}/start:
+    post:
+      summary: "Inicia a rota (outbox: saiu_para_entrega + previsao_chegada)"
+      x-roles: "motorista dono,admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes/{id}/next:
+    post:
+      summary: "Avança para a próxima parada (outbox: previsao_chegada)"
+      x-roles: "motorista dono,admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes/{id}/archive:
+    post:
+      summary: "Arquiva a rota"
+      x-roles: "admin,expedicao"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes/{id}/stops/{orderId}/navigate:
+    post:
+      summary: "Registra navegação {simulated, provider}"
+      x-roles: "motorista dono,admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes/{id}/stops/{orderId}/arrive:
+    post:
+      summary: "Chegada {coords?}"
+      x-roles: "motorista dono,admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes/{id}/stops/{orderId}/delay:
+    post:
+      summary: "Atraso informado"
+      x-roles: "motorista dono,admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes/{id}/stops/{orderId}/contact:
+    post:
+      summary: "Contato {channel, simulated}"
+      x-roles: "motorista dono,admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes/{id}/stops/{orderId}/occurrence:
+    post:
+      summary: "Ocorrência {kind, details}"
+      x-roles: "motorista dono,admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /routes/{id}/stops/{orderId}/complete:
+    post:
+      summary: "Conclui com comprovante {receiverName, cpf, relation, confirmed, signature(dataURL PNG ≤512KB)}; 400 com fields/divergences"
+      x-roles: "motorista dono,admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /receipts/{id}/signature:
+    get:
+      summary: "Assinatura decifrada (acesso restrito)"
+      x-roles: "admin,motorista dono"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /demo/reset:
+    post:
+      summary: "Restaura dados fictícios (mantém pedidos de teste real)"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /access:
+    get:
+      summary: "URLs da rede local e QR da página /motorista"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /access/pairing:
+    post:
+      summary: "Gera código de acesso de uso único (10 min) {driver}"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /whatsapp/status:
+    get:
+      summary: "Estado da conexão, QR, modo"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /whatsapp/connect:
+    post:
+      summary: "Conecta (gera QR)"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /whatsapp/disconnect:
+    post:
+      summary: "Desconecta {logout:boolean} (logout apaga a sessão)"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /whatsapp/settings:
+    get:
+      summary: "Modelos, tipos ativos, lista autorizada (mascarada)"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+    put:
+      summary: "Atualiza; número novo na lista exige consent:true"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /whatsapp/mode:
+    post:
+      summary: "{mode:'demo'} ou {mode:'real', confirmation:'ATIVAR ENVIOS REAIS', acceptRisk:true}"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /whatsapp/test:
+    post:
+      summary: "Mensagem de teste {to} (modo real: só lista autorizada)"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /whatsapp/messages:
+    get:
+      summary: "Histórico (número mascarado; status na_fila|enviando|aceito|entregue|lido|simulado|bloqueado|falhou|incerto)"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /whatsapp/messages/{id}/resend:
+    post:
+      summary: "Reenvia falhou/bloqueado; incerto exige {confirmNotDelivered:true}"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}
+  /whatsapp/messages/{id}/confirm-delivered:
+    post:
+      summary: "Marca incerto como entregue (conferido no aparelho)"
+      x-roles: "admin"
+      security: [{cookie: [], csrf: []}, {bearer: []}]
+      responses:
+        '200': {description: OK}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '400': {$ref: '#/components/responses/Error'}

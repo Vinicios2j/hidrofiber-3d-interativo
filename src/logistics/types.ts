@@ -33,6 +33,8 @@ export interface Order {
   /** janela de entrega informada manualmente pela expedição (não é ETA calculado) */
   window: string;
   demo: boolean;
+  /** pedido de TESTE REAL autorizado (só administrador marca): libera Waze/ligação/WhatsApp reais */
+  externalOk?: boolean;
 }
 
 export type RouteStatus = 'rascunho' | 'confirmada' | 'em_andamento' | 'concluida';
@@ -103,7 +105,7 @@ export interface LogEvent {
   text: string;
 }
 
-export type NotificationStatus = 'simulado' | 'na_fila' | 'enviando' | 'enviado' | 'falhou' | 'bloqueado' | 'duplicado';
+export type NotificationStatus = 'simulado' | 'na_fila' | 'enviando' | 'enviado' | 'aceito' | 'entregue' | 'lido' | 'incerto' | 'falhou' | 'bloqueado' | 'duplicado';
 export interface NotificationLog {
   id: string;
   at: string;

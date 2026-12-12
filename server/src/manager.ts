@@ -86,6 +86,7 @@ export class WhatsAppManager extends EventEmitter {
       this.log('WhatsApp conectado.');
       this.emit('ready');
     });
+    d.on('ack', (id: string, ack: number) => this.emit('ack', id, ack));
     d.on('auth_failure', (m: string) => {
       if (this.driver !== d) return;
       this.log('Falha de autenticação do WhatsApp.');
@@ -143,7 +144,10 @@ export class WhatsAppManager extends EventEmitter {
   async disconnect(logout: boolean): Promise<void> {
     this.manualStop = true;
     this.clearTimer();
+    const hadDriver = !!this.driver;
     await this.teardown(logout);
+    // BUG-011: sem driver ativo (ex.: estado "falha") o logout não apagava a sessão salva
+    if (logout && !hadDriver) await this.opts.factory().clearSession();
     this.set({ state: 'desconectado', qr: null, account: logout ? null : this.status.account, nextRetryAt: null, reconnectAttempts: 0, lastError: null });
   }
 

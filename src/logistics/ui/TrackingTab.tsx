@@ -12,13 +12,17 @@ export const NOTIF_STATUS_LABEL: Record<NotificationStatus, string> = {
   na_fila: 'Na fila',
   enviando: 'Enviando',
   enviado: 'Enviada',
+  aceito: 'Aceita pelo WhatsApp',
+  entregue: 'Entregue no aparelho',
+  lido: 'Lida',
+  incerto: 'Envio incerto',
   falhou: 'Falhou',
   bloqueado: 'Bloqueada',
   duplicado: 'Duplicada (ignorada)',
 };
 
 export function TrackingTab() {
-  const { state } = useLogistics();
+  const { state, signatureFor, mode } = useLogistics();
   const d = dashboard(state);
   const [view, setView] = useState<Receipt | null>(null);
   const r = state.route;
@@ -38,7 +42,7 @@ export function TrackingTab() {
           </div>
         ))}
       </div>
-      <section className="lg-card">
+      <section className="lg-card" data-testid="tracking-route">
         <h3>Progresso da rota</h3>
         {r ? (
           <>
@@ -94,10 +98,13 @@ export function TrackingTab() {
                     </span>
                   </div>
                   <div className="lg-btn-row">
-                    <button type="button" className="lg-btn lg-btn--ghost lg-btn--sm" onClick={() => setView(rc)}>
+                    <button type="button" className="lg-btn lg-btn--ghost lg-btn--sm" onClick={() => {
+                        setView(rc);
+                        void signatureFor(rc.id);
+                      }}>
                       Ver
                     </button>
-                    <button type="button" className="lg-btn lg-btn--outline lg-btn--sm" onClick={() => void downloadReceipt(rc, state.signatures[rc.id])}>
+                    <button type="button" className="lg-btn lg-btn--outline lg-btn--sm" onClick={async () => void downloadReceipt(rc, await signatureFor(rc.id))}>
                       Baixar PDF
                     </button>
                   </div>
@@ -168,9 +175,9 @@ export function TrackingTab() {
             <dt>Localização</dt>
             <dd>{view.location ? `${view.location.lat.toFixed(5)}, ${view.location.lng.toFixed(5)}` : 'não registrada'}</dd>
           </dl>
-          {state.signatures[view.id] ? <img className="lg-sig-img" src={state.signatures[view.id]} alt={`Assinatura de ${view.receiverName}`} /> : <p className="lg-muted">Assinatura indisponível (mantida só em memória até recarregar a página).</p>}
+          {state.signatures[view.id] ? <img className="lg-sig-img" src={state.signatures[view.id]} alt={`Assinatura de ${view.receiverName}`} /> : <p className="lg-muted">{mode === 'servidor' ? 'Carregando assinatura (acesso restrito)…' : 'Assinatura indisponível (mantida só em memória até recarregar a página).'}</p>}
           <div className="lg-actions">
-            <button type="button" className="lg-btn lg-btn--primary" onClick={() => void downloadReceipt(view, state.signatures[view.id])}>
+            <button type="button" className="lg-btn lg-btn--primary" onClick={async () => void downloadReceipt(view, await signatureFor(view.id))}>
               Baixar PDF demonstrativo
             </button>
           </div>

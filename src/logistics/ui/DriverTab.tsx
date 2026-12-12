@@ -2,15 +2,19 @@ import { useEffect, useState } from 'react';
 import { nowIso, uid, useLogistics } from '../LogisticsContext.tsx';
 import type { OccurrenceKind, Order, Receipt, Route, StopState } from '../types.ts';
 import { OCCURRENCE_LABEL } from '../types.ts';
-import { formatAddress, formatPhone, telUrl, wazeUrl, whatsappUrl } from '../validation.ts';
+import { GPS_LABEL, GPS_PROVIDERS, gpsAvailability, navigationUrl, type GpsProvider } from '../gps.ts';
+import { formatAddress, formatPhone, telUrl, whatsappUrl } from '../validation.ts';
 import { Empty, Field, fmtTime, Modal, StatusBadge } from './common.tsx';
 import { ReceiptDialog } from './ReceiptDialog.tsx';
 import { downloadReceipt } from './receiptFiles.ts';
 
 type Dlg = null | 'nav' | 'arrive' | 'occurrence' | 'receipt' | { contact: 'ligação' | 'WhatsApp' };
 
-export function DriverTab({ onGoDispatch }: { onGoDispatch: () => void }) {
-  const { state, dispatch, notify } = useLogistics();
+/** Ações externas reais (GPS, ligação, WhatsApp) só para pedido de TESTE REAL autorizado; nunca para dados fictícios. */
+export const externalAllowed = (o: Order) => !!o.externalOk && !o.demo && !o.address.demo;
+
+export function DriverTab({ onGoDispatch }: { onGoDispatch?: () => void }) {
+  const { state, dispatch, notify, gpsProvider, signatureFor } = useLogistics();
   const route = state.route;
   const [parked, setParked] = useState(false);
   const [dlg, setDlg] = useState<Dlg>(null);
@@ -26,9 +30,11 @@ export function DriverTab({ onGoDispatch }: { onGoDispatch: () => void }) {
     return (
       <div className="lg-driver">
         <Empty title="Nenhum roteiro confirmado para hoje.">Monte e confirme o roteiro na Expedição.</Empty>
-        <button type="button" className="lg-btn lg-btn--primary lg-btn--lg lg-btn--block" onClick={onGoDispatch}>
-          Ir para Expedição
-        </button>
+        {onGoDispatch && (
+          <button type="button" className="lg-btn lg-btn--primary lg-btn--lg lg-btn--block" onClick={onGoDispatch}>
+            Ir para Expedição
+          </button>
+        )}
       </div>
     );
   }
@@ -111,7 +117,7 @@ export function DriverTab({ onGoDispatch }: { onGoDispatch: () => void }) {
               </button>
               <div className="lg-driver-actions">
                 <button type="button" className="lg-btn lg-btn--primary lg-btn--xl" disabled={!parked} onClick={() => setDlg('nav')}>
-                  Navegar no Waze
+                  Navegar ({GPS_LABEL[(gpsProvider as GpsProvider) in GPS_LABEL ? (gpsProvider as GpsProvider) : 'waze']})
                 </button>
                 <button type="button" className="lg-btn lg-btn--dark lg-btn--xl" disabled={!parked || !!st.arrivedAt} onClick={() => setDlg('arrive')}>
                   {st.arrivedAt ? `Chegada ${fmtTime(st.arrivedAt)}` : 'Chegamos'}
@@ -147,7 +153,7 @@ export function DriverTab({ onGoDispatch }: { onGoDispatch: () => void }) {
             <div className="lg-done" role="status">
               <strong>{st.outcome === 'entregue' ? 'Entrega concluída.' : 'Ocorrência registrada.'}</strong>
               {done && (
-                <button type="button" className="lg-btn lg-btn--outline" onClick={() => void downloadReceipt(done, state.signatures[done.id])}>
+                <button type="button" className="lg-btn lg-btn--outline" onClick={async () => void downloadReceipt(done, await signatureFor(done.id))}>
                   Baixar PDF demonstrativo
                 </button>
               )}
@@ -191,21 +197,21 @@ export function DriverTab({ onGoDispatch }: { onGoDispatch: () => void }) {
         </p>
       )}
 
-      {cur && dlg === 'nav' && <NavDialog order={cur} onClose={() => setDlg(null)} onGo={(simulated) => {
-        dispatch({ type: 'stop/navigate', orderId: cur.id, at: nowIso(), simulated });
+      {cur && dlg === 'nav' && <NavDialog order={cur} onClose={() => setDlg(null)} onGo={(simulated, provider) => {
+        void dispatch({ type: 'stop/navigate', orderId: cur.id, at: nowIso(), simulated, provider });
         void notify('motorista_a_caminho', cur.id);
         setDlg(null);
-        setToast(simulated ? 'Navegação simulada iniciada.' : 'Waze aberto em outra aba. Volte aqui ao chegar.');
+        setToast(simulated ? 'Navegação simulada iniciada.' : `${GPS_LABEL[provider]} aberto. Volte aqui ao chegar.`);
       }} />}
       {cur && dlg === 'arrive' && <ArriveDialog onClose={() => setDlg(null)} onArrive={(location) => {
         dispatch({ type: 'stop/arrive', orderId: cur.id, at: nowIso(), location });
         void notify('motorista_chegou', cur.id);
         setDlg(null);
       }} />}
-      {cur && dlg && typeof dlg === 'object' && <ContactDialog order={cur} channel={dlg.contact} onClose={() => setDlg(null)} onSimulate={() => {
-        dispatch({ type: 'stop/contact', orderId: cur.id, at: nowIso(), channel: dlg.contact, simulated: true });
+      {cur && dlg && typeof dlg === 'object' && <ContactDialog order={cur} channel={dlg.contact} onClose={() => setDlg(null)} onDone={(simulated) => {
+        void dispatch({ type: 'stop/contact', orderId: cur.id, at: nowIso(), channel: dlg.contact, simulated });
         setDlg(null);
-        setToast(`${dlg.contact === 'ligação' ? 'Ligação' : 'WhatsApp'} simulado(a).`);
+        setToast(`${dlg.contact === 'ligação' ? 'Ligação' : 'WhatsApp'} ${simulated ? 'simulado(a)' : 'aberto(a) no aparelho'}.`);
       }} />}
       {cur && dlg === 'occurrence' && <OccurrenceDialog order={cur} onClose={() => setDlg(null)} onSave={(kind, note) => {
         dispatch({ type: 'stop/occurrence', occurrence: { id: uid(), orderId: cur.id, kind, note, at: nowIso() } });
@@ -221,41 +227,90 @@ export function DriverTab({ onGoDispatch }: { onGoDispatch: () => void }) {
   );
 }
 
-function NavDialog({ order, onClose, onGo }: { order: Order; onClose: () => void; onGo: (simulated: boolean) => void }) {
-  const url = wazeUrl(order.address);
+function NavDialog({ order, onClose, onGo }: { order: Order; onClose: () => void; onGo: (simulated: boolean, provider: GpsProvider) => void }) {
+  const { gpsProvider, setGpsProvider } = useLogistics();
+  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+  const provider: GpsProvider = (GPS_PROVIDERS as string[]).includes(gpsProvider) ? (gpsProvider as GpsProvider) : 'waze';
+  const avail = gpsAvailability(provider, { coords: null, userAgent: ua });
+  const url = navigationUrl(provider, order.address, null);
+  const real = externalAllowed(order);
+  const [copied, setCopied] = useState('');
+  const copy = async () => {
+    const text = formatAddress(order.address);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied('Endereço copiado. Cole no aplicativo de mapas.');
+    } catch {
+      setCopied('Não foi possível copiar automaticamente (exige HTTPS). Selecione o endereço acima e copie.');
+    }
+  };
   return (
     <Modal open onClose={onClose} title="Sair para navegação" testId="nav-dialog">
       <p>
-        Destino: <strong>{formatAddress(order.address)}</strong>
+        Destino: <strong className="lg-select-all">{formatAddress(order.address)}</strong>
       </p>
-      <p className="lg-muted">O Waze abre uma parada por vez. Ele não avisa este sistema quando você chega: volte aqui e toque em “Chegamos”.</p>
-      {order.address.demo ? (
+      <fieldset className="lg-fieldset">
+        <legend>Aplicativo de navegação (fica salvo)</legend>
+        <div className="lg-seg lg-seg--wrap" role="radiogroup" aria-label="Aplicativo de navegação">
+          {GPS_PROVIDERS.map((p) => {
+            const av = gpsAvailability(p, { coords: null, userAgent: ua });
+            return (
+              <label key={p} className={`lg-seg-opt${provider === p ? ' is-on' : ''}${av.ok ? '' : ' is-off'}`} title={av.reason}>
+                <input type="radio" name="gps" value={p} checked={provider === p} onChange={() => setGpsProvider(p)} />
+                {GPS_LABEL[p]}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      {!avail.ok && (
+        <p className="lg-warn" role="note" data-testid="gps-unavailable">
+          {avail.reason}
+        </p>
+      )}
+      <p className="lg-muted">Uma parada por vez: o aplicativo não avisa este sistema quando você chega — volte aqui e toque em “Chegamos”. A ordem das paradas é a do roteiro.</p>
+      {!real ? (
         <p className="lg-warn" role="note">
-          Endereço fictício de demonstração: a abertura do Waze fica bloqueada. Use a navegação simulada.
+          {order.demo || order.address.demo ? 'Endereço fictício de demonstração: a abertura do aplicativo fica bloqueada. Use a navegação simulada.' : 'Pedido sem autorização de teste real: use a navegação simulada.'}
         </p>
       ) : (
-        <p className="lg-muted lg-break">
-          Link: <code>{url}</code>
+        url && (
+          <p className="lg-muted lg-break">
+            Link: <code data-testid="gps-link">{url}</code>
+          </p>
+        )
+      )}
+      {copied && (
+        <p className="lg-muted" role="status">
+          {copied}
         </p>
       )}
       <div className="lg-actions">
         <button type="button" className="lg-btn lg-btn--ghost" onClick={onClose}>
           Cancelar
         </button>
-        <button type="button" className="lg-btn lg-btn--outline" onClick={() => onGo(true)}>
+        <button type="button" className="lg-btn lg-btn--outline" onClick={() => onGo(true, provider)}>
           Simular navegação
         </button>
-        {!order.address.demo && (
-          <button
-            type="button"
-            className="lg-btn lg-btn--primary"
-            onClick={() => {
-              window.open(url, '_blank', 'noopener,noreferrer');
-              onGo(false);
-            }}
-          >
-            Abrir no Waze
+        {provider === 'copiar' ? (
+          <button type="button" className="lg-btn lg-btn--primary" onClick={() => void copy()}>
+            Copiar endereço
           </button>
+        ) : (
+          real &&
+          avail.ok &&
+          url && (
+            <button
+              type="button"
+              className="lg-btn lg-btn--primary"
+              onClick={() => {
+                window.open(url, '_blank', 'noopener,noreferrer');
+                onGo(false, provider);
+              }}
+            >
+              Abrir no {GPS_LABEL[provider]}
+            </button>
+          )
         )}
       </div>
     </Modal>
@@ -266,8 +321,9 @@ function ArriveDialog({ onClose, onArrive }: { onClose: () => void; onArrive: (l
   const [withLoc, setWithLoc] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const secure = typeof window === 'undefined' || window.isSecureContext;
   const go = () => {
-    if (!withLoc || !('geolocation' in navigator)) return onArrive(null);
+    if (!withLoc || !secure || !('geolocation' in navigator)) return onArrive(null);
     setBusy(true);
     navigator.geolocation.getCurrentPosition(
       (p) => onArrive({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
@@ -282,9 +338,15 @@ function ArriveDialog({ onClose, onArrive }: { onClose: () => void; onArrive: (l
   return (
     <Modal open onClose={onClose} title="Registrar chegada" testId="arrive-dialog">
       <p>O horário atual será registrado. Isto não conclui a entrega.</p>
-      <label className="lg-check">
-        <input type="checkbox" checked={withLoc} onChange={(e) => setWithLoc(e.target.checked)} /> Incluir minha localização uma única vez (pede permissão; sem rastreamento contínuo)
-      </label>
+      {secure ? (
+        <label className="lg-check">
+          <input type="checkbox" checked={withLoc} onChange={(e) => setWithLoc(e.target.checked)} /> Incluir minha localização uma única vez (pede permissão; sem rastreamento contínuo)
+        </label>
+      ) : (
+        <p className="lg-muted" data-testid="geo-insecure">
+          Localização indisponível neste endereço: o navegador só libera GPS em HTTPS ou no próprio computador. A chegada é registrada só com o horário (os links de navegação funcionam normalmente).
+        </p>
+      )}
       {msg && (
         <p className="lg-error" role="alert">
           {msg}
@@ -302,8 +364,9 @@ function ArriveDialog({ onClose, onArrive }: { onClose: () => void; onArrive: (l
   );
 }
 
-function ContactDialog({ order, channel, onClose, onSimulate }: { order: Order; channel: 'ligação' | 'WhatsApp'; onClose: () => void; onSimulate: () => void }) {
+function ContactDialog({ order, channel, onClose, onDone }: { order: Order; channel: 'ligação' | 'WhatsApp'; onClose: () => void; onDone: (simulated: boolean) => void }) {
   const link = channel === 'ligação' ? telUrl(order.customer.phone) : whatsappUrl(order.customer.phone, `Olá, ${order.customer.name.split(' ')[0]}! Aqui é o motorista da entrega ${order.code}.`);
+  const real = externalAllowed(order);
   return (
     <Modal open onClose={onClose} title={channel === 'ligação' ? 'Ligar para o cliente' : 'WhatsApp do cliente'} testId="contact-dialog">
       <p>
@@ -312,16 +375,24 @@ function ContactDialog({ order, channel, onClose, onSimulate }: { order: Order; 
       <p className="lg-muted lg-break">
         Ação real: <code>{link}</code>
       </p>
-      <p className="lg-warn" role="note">
-        Demonstração: ligações e mensagens reais estão bloqueadas aqui. A ação é apenas simulada e registrada no histórico.
-      </p>
+      {!real && (
+        <p className="lg-warn" role="note">
+          Dados fictícios: ligações e mensagens reais estão bloqueadas. A ação é apenas simulada e registrada no histórico.
+        </p>
+      )}
       <div className="lg-actions">
         <button type="button" className="lg-btn lg-btn--ghost" onClick={onClose}>
           Cancelar
         </button>
-        <button type="button" className="lg-btn lg-btn--primary" onClick={onSimulate}>
-          Simular {channel}
-        </button>
+        {real ? (
+          <a className="lg-btn lg-btn--primary" href={link} target={channel === 'WhatsApp' ? '_blank' : undefined} rel="noopener noreferrer" onClick={() => onDone(false)}>
+            {channel === 'ligação' ? 'Ligar agora' : 'Abrir WhatsApp'}
+          </a>
+        ) : (
+          <button type="button" className="lg-btn lg-btn--primary" onClick={() => onDone(true)}>
+            Simular {channel}
+          </button>
+        )}
       </div>
     </Modal>
   );
