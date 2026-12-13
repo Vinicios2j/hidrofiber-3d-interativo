@@ -134,8 +134,12 @@ async function req<T>(path: string, init: { method?: string; body?: unknown } = 
 }
 const post = <T = { ok: true }>(p: string, body: unknown = {}) => req<T>(p, { method: 'POST', body });
 
+/** build estático (GitHub Pages): sem servidor; nenhuma chamada a /api é feita */
+export const STATIC = import.meta.env.VITE_STATIC === '1';
+
 export const api = {
   async health(): Promise<boolean> {
+    if (STATIC) return false;
     try {
       const r = await fetch(`${BASE}/health`, { cache: 'no-store' });
       return r.ok;
@@ -145,6 +149,7 @@ export const api = {
   },
   /** sessão atual; `null` quando não autenticado. `localAvailable` diz se o "entrar neste computador" vale aqui. */
   async session(): Promise<{ session: Session | null; localAvailable: boolean; online: boolean }> {
+    if (STATIC) return { session: null, localAvailable: false, online: false };
     try {
       const r = await fetch(`${BASE}/auth/session`, { credentials: 'same-origin', cache: 'no-store' });
       const d = (await r.json().catch(() => ({}))) as Partial<Session> & { localAvailable?: boolean };

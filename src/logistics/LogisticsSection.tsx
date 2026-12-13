@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import './logistics.css';
 import { LogisticsProvider, useLogistics } from './LogisticsContext.tsx';
+import { STATIC } from './api.ts';
 import { AccessCard } from './ui/AccessCard.tsx';
 import { Modal } from './ui/common.tsx';
 import { LoginCard } from './ui/LoginCard.tsx';
@@ -95,9 +96,17 @@ function Inner() {
           ) : (
             <>
               <span>
-                <strong>Demonstração local</strong> (sem login): dados fictícios só neste navegador; nada é enviado.
+                {STATIC ? (
+                  <>
+                    <strong>Versão online de demonstração</strong>: dados fictícios só neste navegador; nada é enviado. Login, servidor e WhatsApp rodam no sistema local.
+                  </>
+                ) : (
+                  <>
+                    <strong>Demonstração local</strong> (sem login): dados fictícios só neste navegador; nada é enviado.
+                  </>
+                )}
               </span>
-              {auth.phase !== 'verificando' && (
+              {!STATIC && auth.phase !== 'verificando' && (
                 <button type="button" className="lg-btn lg-btn--outline lg-btn--sm" onClick={() => setLoginOpen((o) => !o)} aria-expanded={loginOpen} data-testid="open-login">
                   Entrar no sistema
                 </button>

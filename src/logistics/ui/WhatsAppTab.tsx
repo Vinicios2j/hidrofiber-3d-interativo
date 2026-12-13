@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, REAL_MODE_CONFIRMATION, type WaSettings, type WaState } from '../api.ts';
+import { api, REAL_MODE_CONFIRMATION, STATIC, type WaSettings, type WaState } from '../api.ts';
 import { useLogistics } from '../LogisticsContext.tsx';
 import { NOTIFICATION_LABELS, NOTIFICATION_TYPES, TEMPLATE_VARS, type NotificationType } from '../notifications.ts';
 import { formatPhone, normalizePhoneE164 } from '../validation.ts';
@@ -42,8 +42,17 @@ export function WhatsAppTab() {
           </p>
           {!auth.backendOnline && (
             <div data-testid="wa-offline">
-              <p className="lg-pill lg-pill--off">Servidor local desligado</p>
-              <p className="lg-muted">Para ligar, rode no terminal do projeto:</p>
+              {STATIC ? (
+                <>
+                  <p className="lg-pill lg-pill--off">Versão online sem servidor</p>
+                  <p className="lg-muted">Nesta versão publicada as notificações aparecem como simuladas no Acompanhamento. A conexão real (QR Code, fila, confirmação de entrega e leitura) funciona no sistema local:</p>
+                </>
+              ) : (
+                <>
+                  <p className="lg-pill lg-pill--off">Servidor local desligado</p>
+                  <p className="lg-muted">Para ligar, rode no terminal do projeto:</p>
+                </>
+              )}
               <pre className="lg-code">npm run backend</pre>
             </div>
           )}

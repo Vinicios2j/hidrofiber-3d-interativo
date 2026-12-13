@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "/usr/bin/node",
-      "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/node_modules/.bin/playwright",
+      "./node_modules/.bin/playwright",
       "test"
     ],
-    "configFile": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/playwright.config.ts",
-    "rootDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+    "configFile": "./playwright.config.ts",
+    "rootDir": "./tests/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/test-results",
+        "outputDir": "./test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "desktop-1440x900",
         "name": "desktop-1440x900",
-        "testDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "testDir": "./tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -38,7 +38,7 @@
         "timeout": 90000
       },
       {
-        "outputDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/test-results",
+        "outputDir": "./test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -46,7 +46,7 @@
         },
         "id": "mobile-390x844",
         "name": "mobile-390x844",
-        "testDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "testDir": "./tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -58,15 +58,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/test-results",
+        "outputDir": "./test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 2
         },
         "name": "desktop-1440x900",
-        "testDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
-        "snapshotDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "testDir": "./tests/e2e",
+        "snapshotDir": "./tests/e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 90000,
@@ -94,15 +94,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/test-results",
+        "outputDir": "./test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 2
         },
         "name": "mobile-390x844",
-        "testDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
-        "snapshotDir": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e",
+        "testDir": "./tests/e2e",
+        "snapshotDir": "./tests/e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 90000,
@@ -431,7 +431,7 @@
                   "type": "skip",
                   "description": "mouse/roda: coberto no desktop; toque testado em teste próprio",
                   "location": {
-                    "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                    "file": "./tests/e2e/app.spec.ts",
                     "line": 100,
                     "column": 8
                   }
@@ -456,7 +456,7 @@
                       "type": "skip",
                       "description": "mouse/roda: coberto no desktop; toque testado em teste próprio",
                       "location": {
-                        "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                        "file": "./tests/e2e/app.spec.ts",
                         "line": 100,
                         "column": 8
                       }
@@ -508,7 +508,7 @@
                   "type": "skip",
                   "description": "teclado físico: desktop",
                   "location": {
-                    "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                    "file": "./tests/e2e/app.spec.ts",
                     "line": 140,
                     "column": 8
                   }
@@ -533,7 +533,7 @@
                       "type": "skip",
                       "description": "teclado físico: desktop",
                       "location": {
-                        "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                        "file": "./tests/e2e/app.spec.ts",
                         "line": 140,
                         "column": 8
                       }
@@ -676,7 +676,7 @@
                   "type": "skip",
                   "description": "toque: perfil mobile",
                   "location": {
-                    "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                    "file": "./tests/e2e/app.spec.ts",
                     "line": 187,
                     "column": 8
                   }
@@ -701,7 +701,7 @@
                       "type": "skip",
                       "description": "toque: perfil mobile",
                       "location": {
-                        "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                        "file": "./tests/e2e/app.spec.ts",
                         "line": 187,
                         "column": 8
                       }
@@ -753,7 +753,7 @@
                   "type": "skip",
                   "description": "perfil mobile",
                   "location": {
-                    "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                    "file": "./tests/e2e/app.spec.ts",
                     "line": 215,
                     "column": 8
                   }
@@ -778,7 +778,7 @@
                       "type": "skip",
                       "description": "perfil mobile",
                       "location": {
-                        "file": "/home/vini/.config/Claude/scratch-workspaces/cfcfe67d-59e5-4ef9-a94e-5c9452e3a979/884cf0a4-a619-4d8c-a81f-3dc2b0e4ef32/scratch-2026-12-11-99d5bb/hidrofiber-3d-interativo/tests/e2e/app.spec.ts",
+                        "file": "./tests/e2e/app.spec.ts",
                         "line": 215,
                         "column": 8
                       }

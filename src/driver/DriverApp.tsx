@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import '../logistics/logistics.css';
+import { STATIC } from '../logistics/api.ts';
 import { LogisticsProvider, useLogistics } from '../logistics/LogisticsContext.tsx';
 import { DriverTab } from '../logistics/ui/DriverTab.tsx';
 import { LoginCard } from '../logistics/ui/LoginCard.tsx';
@@ -70,7 +71,16 @@ function Shell() {
           </div>
         )}
         {auth.phase === 'verificando' && <p className="lg-muted">Carregando…</p>}
-        {auth.phase === 'anonimo' && (
+        {STATIC && auth.phase === 'anonimo' && (
+          <>
+            <p className="lg-hint" data-testid="static-note">
+              Versão online de demonstração: usa os dados fictícios deste navegador. Monte e confirme o roteiro na{' '}
+              <a href="../#logistica">Expedição do site</a> (no mesmo aparelho) e volte aqui. No sistema local esta tela tem login e sincroniza com o computador em tempo real.
+            </p>
+            <DriverTab />
+          </>
+        )}
+        {!STATIC && auth.phase === 'anonimo' && (
           <>
             {codeMsg && (
               <p className={codeMsg.startsWith('Entrando') ? 'lg-muted' : 'lg-error'} role="status">

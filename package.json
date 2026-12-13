@@ -18,7 +18,8 @@
     "whatsapp": "tsx server/src/index.ts",
     "whatsapp:fake": "HF_WA_DRIVER=fake HF_ADMIN_TOKEN=token-de-teste-local tsx server/src/index.ts",
     "backend": "tsx server/src/index.ts",
-    "lan": "HF_LAN=1 vite --port 5173"
+    "lan": "HF_LAN=1 vite --port 5173",
+    "build:pages": "tsc -b && VITE_STATIC=1 vite build"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

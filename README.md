@@ -1,9 +1,16 @@
 # Hidro Fiber 3D Interativo — protótipo CAVAX
 
-Protótipo comercial **independente** (tecnologia CAVAX) para apresentação privada à Hidro Fiber do Brasil:
-configurador 3D do **Spa New Vancouver** com água, ocupantes, câmera 360° e seletor de modelos.
+Protótipo comercial **independente** (tecnologia CAVAX) para apresentação à Hidro Fiber do Brasil:
+configurador 3D do **Spa New Vancouver** com água, hidromassagem, ocupantes, câmera 360° e seletor de modelos,
+mais a demonstração **Gestão & Logística** (vendas → expedição → motorista → comprovante → acompanhamento).
 
-> Não é o site oficial da Hidro Fiber. Não foi publicado. O modelo 3D é uma **reconstrução visual aproximada**
+**Ver online (só a parte visual, dados fictícios, sem servidor):**
+- Site: https://vinicios2j.github.io/hidrofiber-3d-interativo/
+- Tela do motorista (celular): https://vinicios2j.github.io/hidrofiber-3d-interativo/motorista/
+
+**Tudo o que tem no site:** [SITE.md](SITE.md).
+
+> Não é o site oficial da Hidro Fiber. O modelo 3D é uma **reconstrução visual aproximada**
 > (sem CAD nem medidas internas do fabricante). Simulação ilustrativa; geometria interna e acomodação
 > sujeitas à validação do fabricante.
 
@@ -83,3 +90,19 @@ npm run model:glb
 - [docs/MODELO-3D.md](docs/MODELO-3D.md) — fontes, medidas, hipóteses, ativos e licenças, materiais faltantes
 - [docs/QA.md](docs/QA.md) — testes executados, resultados e limitações
 - [qa/](qa/) — registros do processo de QA (plano, histórico, bugs, cobertura, relatório)
+
+## Rodar o sistema completo
+
+A versão do GitHub Pages é estática (`npm run build:pages`, sem chamadas ao servidor). Login, banco SQLite,
+sincronização com o celular e WhatsApp rodam localmente — veja `docs/V3-FULLSTACK.md`:
+
+```bash
+npm install && npm install --prefix server
+npm run backend   # terminal 1: API local (127.0.0.1:3333), WhatsApp em modo demonstração
+npm run lan       # terminal 2: site na rede Wi-Fi, celular em http://<IP>:5173/motorista/
+```
+
+## Publicação (GitHub Pages)
+
+O branch `gh-pages` contém só o build estático (`VITE_STATIC=1`). Para atualizar: `npm run build:pages` e publicar
+o conteúdo de `dist/` nesse branch.
