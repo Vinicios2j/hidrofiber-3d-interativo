@@ -75,3 +75,10 @@ Evidências: `qa/evidence/e2e-results.json`, `docs/screenshots/*.png`.
 
 Não executados: envio real de WhatsApp (aguarda número autorizado pelo usuário); teste em Android/iOS reais
 (só emulação Chromium); geolocalização via LAN (exige HTTPS).
+
+## Publicação GitHub Pages (2026-12-13)
+
+| # | Teste | Comando | Resultado |
+| --- | --- | --- | --- |
+| 53 | E2E contra o build estático sem backend (3D, logística local, pages.spec) | `HF_PAGES=1 playwright test -c playwright.pages.config.ts` | 57 ok / 0 falhas / 7 pulados por perfil |
+| 54 | Site no ar | navegador: https://vinicios2j.github.io/hidrofiber-3d-interativo/ | GLB carregado, água enche, hidromassagem liga, 6 ocupantes, `/motorista` abre; console sem erros |
